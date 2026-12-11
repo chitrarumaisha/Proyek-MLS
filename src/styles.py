@@ -421,6 +421,22 @@ def inject_styles() -> None:
                 animation: none !important;
             }
         }
+
+        [data-testid="stSidebar"] div[role="radiogroup"] label p {
+            color: #1A1D21 !important;
+            font-weight: 500 !important;
+        }
+
+        [data-testid="stSidebar"] p, 
+        [data-testid="stSidebar"] span, 
+        [data-testid="stSidebar"] label {
+            color: #1A1D21 !important;
+        }
+
+        [data-testid="stSidebar"] div[role="radiogroup"] [data-checked="true"] p {
+            color: #124559 !important; /* Menggunakan warna primary */
+            font-weight: 700 !important;
+        }
         </style>
         """
     )
