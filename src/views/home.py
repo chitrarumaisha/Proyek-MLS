@@ -64,7 +64,7 @@ METHOD_CARDS = [
     ),
     (
         "Unsupervised: Clustering",
-        "Analisis Hirearki dan K-means sebagai baseline, serta metode Advanced Clustering "
+        "Analisis Klaster Hirearki dan K-means sebagai baseline, serta metode Advanced Clustering "
         "yakni: Fuzzy C-Means (FCM), GMM (EM), DBSCAN, Graph-Based Louvain, dan Mean-Shift.",
     ),
 ]
