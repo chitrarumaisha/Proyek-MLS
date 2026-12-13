@@ -100,7 +100,7 @@ def render_home_page() -> None:
         title="StatML Studio",
         subtitle=(
             "Aplikasi web interaktif untuk menjalankan analisis Supervised Learning "
-            "berupa klasifikasi dan regresi serta Unsupervised Learning berupa baseline "
+            "berupa Klasifikasi dan Regresi serta Unsupervised Learning berupa Baseline "
             "dan Advanced Clustering berbasis CPU."
         ),
     )
