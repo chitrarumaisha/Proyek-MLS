@@ -29,7 +29,7 @@ def _loaded_message(prefix: str, meta: dict) -> str:
 
 
 def _render_upload_panel() -> None:
-    st.markdown("#### Unggah File CSV Baru")
+    st.markdown("#### Unggah dataset ")
     delimiter_choice = st.selectbox(
         "Pemisah kolom (delimiter)",
         options=DELIMITER_CHOICES,
@@ -59,9 +59,9 @@ def _render_upload_panel() -> None:
 
 
 def _render_sample_panel() -> None:
-    st.markdown("#### Atau Muat Dataset Contoh")
+    st.markdown("#### Atau pilih contoh dataset")
     sample_key = st.selectbox(
-        "Pilih dataset contoh untuk pengujian",
+        "Pilih contoh dataset untuk analisis",
         options=list(SAMPLE_DATASETS.keys()),
         key="sample_dataset_select",
     )
@@ -70,7 +70,7 @@ def _render_sample_panel() -> None:
     if not st.button("Muat Dataset Contoh", key="load_sample_btn", type="secondary", **stretch_kwargs(st.button)):
         return
 
-    with st.spinner("Memuat dataset contoh..."):
+    with st.spinner("Memuat contoh dataset..."):
         df_sample, err, meta = load_sample_dataset(sample_key)
     if err:
         st.error(err)
@@ -84,10 +84,10 @@ def render_upload_page() -> None:
     """Render CSV upload, sample dataset loader, preview, and variable diagnostics."""
     render_page_header(
         index_label="Modul 02 / Input & Eksplorasi Awal",
-        title="Unggah dan Inspeksi Dataset",
+        title="Unggah Dataset",
         subtitle=(
-            "Unggah file CSV berbatas maksimal 5 MB, 5.000 baris, dan 30 variabel, "
-            "atau muat dataset contoh untuk menguji alur Supervised dan Unsupervised Learning."
+            "Unggah file dengan format CSV dengan ketentuan: maksimal 5 MB, 5.000 baris, dan 30 variabel, "
+            "atau muat contoh dataset untuk analisis berbasis Supervised dan Unsupervised Learning."
         ),
     )
 
@@ -102,7 +102,7 @@ def render_upload_page() -> None:
         render_empty_state(
             title="Belum ada dataset yang dimuat",
             body=(
-                "Unggah berkas CSV pada panel sebelah kiri atau pilih salah satu dataset contoh "
+                "Unggah dataset pada panel sebelah kiri atau pilih salah satu contoh dataset "
                 "di sebelah kanan untuk melihat pratinjau data, ringkasan variabel, dan statistik deskriptif."
             ),
             cta_label="Kembali ke Beranda",
