@@ -33,6 +33,7 @@ def run_supervised_analysis(
     random_state: int = 42,
     impute_strategy: str = "median",
     scale_numeric: bool = True,
+    transform_method: str = "none",
 ) -> dict[str, Any]:
     """Run leak-free supervised preprocessing, train/test split, fitting, and evaluation."""
     work_df, dropped_target_na, dropped_feature_na = clean_rows(
@@ -43,7 +44,16 @@ def run_supervised_analysis(
     X_train, X_test, y_train, y_test = split_data(X, y, stratify, test_size, random_state)
 
     steps: list[tuple[str, Any]] = [
-        ("preprocessor", build_preprocessor(X_train, feature_cols, impute_strategy, scale_numeric))
+        (
+            "preprocessor",
+            build_preprocessor(
+                X_train,
+                feature_cols,
+                impute_strategy,
+                scale_numeric,
+                transform_method=transform_method,
+            ),
+        )
     ]
     basis = nonlinear_basis_step(task, algo_name, params)
     if basis is not None:
@@ -70,6 +80,7 @@ def run_supervised_analysis(
         "split_note": split_note,
         "scale_numeric": bool(scale_numeric),
         "impute_strategy": impute_strategy,
+        "transform_method": transform_method,
         "feature_importance": fi_df,
         "model": pipeline,
     }

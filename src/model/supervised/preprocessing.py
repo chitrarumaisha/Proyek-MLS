@@ -12,6 +12,11 @@ from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import OneHotEncoder, PolynomialFeatures, SplineTransformer, StandardScaler
 
 from src.model.supervised.algorithms import NONLINEAR_REGRESSION
+from src.model.transforms import (
+    build_numeric_imputer,
+    build_numeric_transformer,
+    validate_numeric_transform,
+)
 
 
 def clean_rows(
@@ -94,20 +99,25 @@ def build_preprocessor(
     feature_cols: list[str],
     impute_strategy: str,
     scale_numeric: bool,
+    transform_method: str = "none",
 ) -> ColumnTransformer:
-    """Impute/scale numeric columns and one-hot encode categorical columns."""
+    """Impute, optionally transform (Box-Cox/Yeo-Johnson/log1p), scale, and encode features."""
     num_cols = X_train.select_dtypes(include=["number"]).columns.tolist()
     cat_cols = [c for c in feature_cols if c not in num_cols]
 
     transformers: list[tuple[str, Any, list[str]]] = []
     if num_cols:
-        num_steps: list[tuple[str, Any]] = []
-        if impute_strategy in ("median", "mean"):
-            num_steps.append(("imputer", SimpleImputer(strategy=impute_strategy)))
+        imputer = build_numeric_imputer(impute_strategy)
+        if transform_method != "none":
+            X_imputed = imputer.fit_transform(X_train[num_cols].to_numpy(dtype=float))
+            validate_numeric_transform(X_imputed, transform_method)
+
+        num_steps: list[tuple[str, Any]] = [("imputer", imputer)]
+        num_tx = build_numeric_transformer(transform_method)
+        if num_tx is not None:
+            num_steps.append(("transformer", num_tx))
         if scale_numeric:
             num_steps.append(("scaler", StandardScaler()))
-        if not num_steps:
-            num_steps.append(("imputer", SimpleImputer(strategy="median")))
         transformers.append(("num", Pipeline(num_steps), num_cols))
 
     if cat_cols:

@@ -7,8 +7,12 @@ from typing import Any
 import numpy as np
 import pandas as pd
 from sklearn.decomposition import PCA
-from sklearn.impute import SimpleImputer
 
+from src.model.transforms import (
+    build_numeric_imputer,
+    build_numeric_transformer,
+    validate_numeric_transform,
+)
 from src.model.unsupervised.metrics import compute_internal_metrics, scale_matrix
 from src.model.unsupervised.models import fit_clustering
 
@@ -35,7 +39,7 @@ def _prepare_features(df: pd.DataFrame, feature_cols: list[str], impute_strategy
         work_df = work_df.loc[valid_mask].reset_index(drop=True)
         return work_df, work_df[feature_cols].to_numpy(dtype=float), int((~valid_mask).sum())
 
-    X_raw = SimpleImputer(strategy=impute_strategy).fit_transform(feat_df.to_numpy(dtype=float))
+    X_raw = build_numeric_imputer(impute_strategy).fit_transform(feat_df.to_numpy(dtype=float))
     return work_df, X_raw, 0
 
 
@@ -78,6 +82,7 @@ def run_unsupervised_analysis(
     impute_strategy: str = "median",
     scaling_method: str = "StandardScaler",
     random_state: int = 42,
+    transform_method: str = "none",
 ) -> dict[str, Any]:
     """Run clustering pipeline, internal evaluation, 2D projection, and profile tables."""
     work_df, X_raw, dropped_na = _prepare_features(df, feature_cols, impute_strategy)
@@ -88,7 +93,14 @@ def run_unsupervised_analysis(
             "Minimal diperlukan 6 baris untuk clustering."
         )
 
-    X_scaled = scale_matrix(X_raw, scaling_method)
+    tx = build_numeric_transformer(transform_method)
+    if tx is not None:
+        validate_numeric_transform(X_raw, transform_method)
+        X_proc = tx.fit_transform(X_raw)
+    else:
+        X_proc = X_raw
+
+    X_scaled = scale_matrix(X_proc, scaling_method)
     fit = fit_clustering(algo_name, X_scaled, params, random_state)
     labels = fit.labels
 
@@ -115,6 +127,7 @@ def run_unsupervised_analysis(
         "feature_cols": list(feature_cols),
         "params": dict(params),
         "impute_strategy": impute_strategy,
+        "transform_method": transform_method,
         "scaling_method": scaling_method,
         "n_samples": int(n_samples),
         "dropped_na": int(dropped_na),

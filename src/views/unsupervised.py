@@ -18,7 +18,7 @@ from src.model.unsupervised import (
     suggest_dbscan_eps,
 )
 from src.model.unsupervised.algorithms import DBSCAN_NAME
-from src.views.options import IMPUTE_OPTIONS, PAGE_UPLOAD, SCALING_OPTIONS
+from src.views.options import IMPUTE_OPTIONS, PAGE_UPLOAD, SCALING_OPTIONS, TRANSFORM_OPTIONS
 from src.views.unsupervised_params import preview_scaled_matrix, render_clustering_params
 from src.views.unsupervised_results import render_unsupervised_results
 
@@ -73,7 +73,7 @@ def render_unsupervised_page() -> None:
     st.caption(get_clustering_notes(algo_name))
 
     with st.expander("Pengaturan Parameter Algoritma dan Preprocessing", expanded=True):
-        c_prep1, c_prep2, c_prep3 = st.columns(3)
+        c_prep1, c_prep2, c_prep3, c_prep4 = st.columns(4)
         with c_prep1:
             scaling_label = st.selectbox(
                 "Metode Scaling Fitur",
@@ -89,6 +89,13 @@ def render_unsupervised_page() -> None:
                 key="uns_impute",
             )
         with c_prep3:
+            transform_label = st.selectbox(
+                "Transformasi Fitur Numerik",
+                options=list(TRANSFORM_OPTIONS.keys()),
+                index=0,
+                key="uns_transform",
+            )
+        with c_prep4:
             random_state = st.number_input("Random Seed", 0, 9999, 42, 1, key="uns_seed")
 
         suggested_eps = 0.5
@@ -110,6 +117,7 @@ def render_unsupervised_page() -> None:
                     impute_strategy=IMPUTE_OPTIONS[impute_label],
                     scaling_method=SCALING_OPTIONS[scaling_label],
                     random_state=int(random_state),
+                    transform_method=TRANSFORM_OPTIONS[transform_label],
                 )
                 st.session_state["unsupervised_result"] = res
 

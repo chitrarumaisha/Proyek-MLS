@@ -140,6 +140,45 @@ class TestSupervisedPipeline(unittest.TestCase):
         self.assertEqual(len(preds), 5)
         self.assertEqual(model_filename("model_klasifikasi", "Random Forest Classifier"), "model_klasifikasi_random_forest_classifier.pkl")
 
+    def test_knn_imputation_and_boxcox_yeojohnson(self) -> None:
+        df_na = self.iris_df.copy()
+        df_na.loc[0, "Sepal.Length"] = np.nan
+        df_na.loc[3, "Petal.Length"] = np.nan
+        features = ["Sepal.Length", "Sepal.Width", "Petal.Length", "Petal.Width"]
+
+        res_sup = run_supervised_analysis(
+            df=df_na,
+            target_col="Species",
+            feature_cols=features,
+            task="Klasifikasi",
+            algo_name="Logistic Regression",
+            params={},
+            impute_strategy="knn",
+            transform_method="box-cox",
+        )
+        self.assertGreaterEqual(res_sup["metrics"]["Accuracy"], 0.8)
+
+        res_uns = run_unsupervised_analysis(
+            df=df_na,
+            feature_cols=features,
+            algo_name="K-Means (Baseline)",
+            params={"n_clusters": 3},
+            impute_strategy="knn",
+            transform_method="yeo-johnson",
+        )
+        self.assertEqual(res_uns["n_samples"], 150)
+
+        with self.assertRaises(ValueError):
+            run_supervised_analysis(
+                df=self.diab_df,
+                target_col="progression",
+                feature_cols=[c for c in self.diab_df.columns if c != "progression"],
+                task="Regresi",
+                algo_name="Random Forest Regressor",
+                params={},
+                transform_method="box-cox",
+            )
+
     def test_all_regression_algorithms_with_missing(self) -> None:
         df_na = self.diab_df.copy()
         df_na.loc[0, "bmi"] = np.nan

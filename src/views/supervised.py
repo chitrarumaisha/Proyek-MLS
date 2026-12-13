@@ -19,7 +19,7 @@ from src.ui.components import (
     render_page_header,
     render_section_header,
 )
-from src.views.options import IMPUTE_OPTIONS, PAGE_UPLOAD
+from src.views.options import IMPUTE_OPTIONS, PAGE_UPLOAD, TRANSFORM_OPTIONS
 from src.views.supervised_params import render_supervised_params
 from src.views.supervised_results import render_supervised_results
 
@@ -93,7 +93,7 @@ def render_supervised_page() -> None:
     with st.expander("Pengaturan Parameter Algoritma dan Pembagian Data", expanded=True):
         params = render_supervised_params(task, algo_name)
 
-        s1, s2, s3, s4 = st.columns(4)
+        s1, s2, s3 = st.columns(3)
         with s1:
             train_pct = st.slider("Proporsi Data Training (%)", 60, 90, 80, 5, key="sup_train_pct")
         with s2:
@@ -104,12 +104,21 @@ def render_supervised_page() -> None:
                 key="sup_impute",
             )
         with s3:
+            transform_label = st.selectbox(
+                "Transformasi Fitur Numerik",
+                options=list(TRANSFORM_OPTIONS.keys()),
+                index=0,
+                key="sup_transform",
+            )
+
+        s4, s5 = st.columns(2)
+        with s4:
             scale_numeric = st.checkbox(
                 "Standardisasi Fitur Numerik",
                 value=algo_name in SCALE_BY_DEFAULT,
                 key=f"sup_scale_{algo_name}",
             )
-        with s4:
+        with s5:
             random_state = st.number_input("Random Seed", 0, 9999, 42, 1, key="sup_seed")
 
     if st.button("Jalankan Analisis Supervised", key="sup_run_btn", type="primary"):
@@ -126,6 +135,7 @@ def render_supervised_page() -> None:
                     random_state=int(random_state),
                     impute_strategy=IMPUTE_OPTIONS[impute_label],
                     scale_numeric=scale_numeric,
+                    transform_method=TRANSFORM_OPTIONS[transform_label],
                 )
                 st.session_state["supervised_result"] = res
 

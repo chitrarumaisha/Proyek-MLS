@@ -11,7 +11,16 @@ PAGES = [PAGE_HOME, PAGE_UPLOAD, PAGE_SUPERVISED, PAGE_UNSUPERVISED, PAGE_RESULT
 IMPUTE_OPTIONS = {
     "Imputasi Median": "median",
     "Imputasi Mean": "mean",
+    "Imputasi Modus (Most Frequent)": "most_frequent",
+    "Imputasi KNN (k=5)": "knn",
     "Hapus Baris": "hapus_baris",
+}
+
+TRANSFORM_OPTIONS = {
+    "Tanpa Transformasi": "none",
+    "Box-Cox (nilai > 0)": "box-cox",
+    "Yeo-Johnson": "yeo-johnson",
+    "Log (log1p, nilai >= 0)": "log1p",
 }
 
 SCALING_OPTIONS = {
