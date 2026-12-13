@@ -99,8 +99,8 @@ def render_home_page() -> None:
         index_label="Modul 01 / Pembelajaran Mesin Statistika UNY",
         title="StatML Studio",
         subtitle=(
-            "Aplikasi web interaktif Machine Learning untuk menjalankan analisis Supervised Learning "
-            "berupa Klasifikasi dan Regresi serta Unsupervised Learning berupa Baseline "
+            "Aplikasi web interaktif Machine Learning untuk menjalankan analisis Supervised "
+            "Learning berupa Klasifikasi dan Regresi serta Unsupervised Learning berupa Baseline "
             "dan Advanced Clustering berbasis CPU."
         ),
     )
