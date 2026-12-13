@@ -81,3 +81,21 @@ Tiga berkas CSV tersedia pada folder `data/`:
 5. Buka modul **05 Hasil dan Unduh** untuk meninjau ringkasan evaluasi, tabel perbandingan model dalam satu sesi, serta mengunduh hasil prediksi maupun keanggotaan cluster dalam format CSV.
 
 Untuk menjalankan secara lokal dari source code: `pip install -r requirements.txt` lalu `streamlit run app.py`.
+
+## Struktur Folder
+
+```text
+proyek/
+├── app.py                  # Entrypoint Streamlit & navigasi sidebar
+├── index.html              # Manifest stlite untuk deployment GitHub Pages
+├── requirements.txt
+├── data/                   # Dataset contoh (.csv)
+├── tests/                  # Pengujian unit & integrasi
+└── src/
+    ├── ui/                 # Tema Plotly, CSS, dan komponen tata letak
+    ├── data/               # Validasi CSV, dataset contoh, dan ringkasan variabel
+    ├── model/
+    │   ├── supervised/     # Katalog, estimator, preprocessing, evaluasi, dan plot
+    │   └── unsupervised/   # Katalog, FCM, graf Louvain, metrik, model, dan diagnostik
+    └── views/              # Halaman UI Streamlit per modul (01–05)
+```

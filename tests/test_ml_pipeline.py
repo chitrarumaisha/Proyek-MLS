@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import os
+import re
 import sys
 import unittest
 
@@ -14,7 +15,7 @@ PROJECT_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 if PROJECT_ROOT not in sys.path:
     sys.path.insert(0, PROJECT_ROOT)
 
-from src.data_utils import (
+from src.data import (
     MAX_FILE_BYTES,
     SAMPLE_DATASETS,
     build_column_summary,
@@ -22,7 +23,7 @@ from src.data_utils import (
     load_csv_bytes,
     load_sample_dataset,
 )
-from src.supervised import (
+from src.model.supervised import (
     CLASSIFICATION_ALGORITHMS,
     REGRESSION_ALGORITHMS,
     plot_actual_vs_predicted,
@@ -32,7 +33,7 @@ from src.supervised import (
     plot_roc_curve,
     run_supervised_analysis,
 )
-from src.unsupervised import (
+from src.model.unsupervised import (
     CLUSTERING_ALGORITHMS,
     plot_algorithm_diagnostic,
     plot_cluster_profile_heatmap,
@@ -211,6 +212,26 @@ class TestUnsupervisedPipeline(unittest.TestCase):
             if diag_fig is not None:
                 self.assertIsInstance(diag_fig, go.Figure)
             self.assertGreater(len(res["result_df"].to_csv(index=False)), 50)
+
+
+class TestProjectStructure(unittest.TestCase):
+    def test_index_html_matches_src_files(self) -> None:
+        index_path = os.path.join(PROJECT_ROOT, "index.html")
+        with open(index_path, "r", encoding="utf-8") as f:
+            content = f.read()
+
+        urls = re.findall(r'url:\s*"\./([^"]+)"', content)
+        for rel in urls:
+            full = os.path.join(PROJECT_ROOT, rel)
+            self.assertTrue(os.path.exists(full), f"File in index.html missing on disk: {rel}")
+
+        src_root = os.path.join(PROJECT_ROOT, "src")
+        for root, dirs, files in os.walk(src_root):
+            dirs[:] = [d for d in dirs if d != "__pycache__"]
+            for fname in files:
+                if fname.endswith(".py"):
+                    rel = os.path.relpath(os.path.join(root, fname), PROJECT_ROOT).replace("\\", "/")
+                    self.assertIn(rel, urls, f"Python file missing from index.html: {rel}")
 
 
 if __name__ == "__main__":

@@ -4,20 +4,23 @@ from __future__ import annotations
 
 import streamlit as st
 
-from src.pages_home import render_home_page
-from src.pages_results import render_results_page
-from src.pages_supervised import render_supervised_page
-from src.pages_upload import render_upload_page
-from src.pages_unsupervised import render_unsupervised_page
-from src.styles import inject_styles
+from src.ui.components import inject_styles
+from src.views import (
+    PAGES,
+    render_home_page,
+    render_results_page,
+    render_supervised_page,
+    render_unsupervised_page,
+    render_upload_page,
+)
 
-PAGES = [
-    "01 Beranda",
-    "02 Unggah Data",
-    "03 Supervised Learning",
-    "04 Unsupervised Learning",
-    "05 Hasil dan Unduh",
-]
+PAGE_RENDERERS = {
+    "01 Beranda": render_home_page,
+    "02 Unggah Data": render_upload_page,
+    "03 Supervised Learning": render_supervised_page,
+    "04 Unsupervised Learning": render_unsupervised_page,
+    "05 Hasil dan Unduh": render_results_page,
+}
 
 st.set_page_config(
     page_title="StatML Studio | Pembelajaran Mesin Statistika UNY",
@@ -27,7 +30,6 @@ st.set_page_config(
 
 inject_styles()
 
-# Initialize session state keys once
 for key, default in (
     ("page", "01 Beranda"),
     ("pending_page", None),
@@ -40,7 +42,6 @@ for key, default in (
     if key not in st.session_state:
         st.session_state[key] = default
 
-# Apply pending CTA navigation before instantiating sidebar radio
 if st.session_state["pending_page"] in PAGES:
     st.session_state["page"] = st.session_state["pending_page"]
     st.session_state["pending_page"] = None
@@ -85,13 +86,4 @@ with st.sidebar:
         """
     )
 
-if selected_page == "01 Beranda":
-    render_home_page()
-elif selected_page == "02 Unggah Data":
-    render_upload_page()
-elif selected_page == "03 Supervised Learning":
-    render_supervised_page()
-elif selected_page == "04 Unsupervised Learning":
-    render_unsupervised_page()
-elif selected_page == "05 Hasil dan Unduh":
-    render_results_page()
+PAGE_RENDERERS[selected_page]()
