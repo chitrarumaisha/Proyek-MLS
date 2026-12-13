@@ -36,11 +36,11 @@ TEAM_MEMBERS = [
 ]
 
 SYSTEM_SPECS = [
-    ("Format Input", "CSV (koma / titik koma)"),
+    ("Format Input", "CSV"),
     ("Ukuran File Maksimal", "5 MB"),
     ("Observasi Maksimal", "5.000 baris"),
     ("Variabel Maksimal", "30 kolom"),
-    ("Komputasi", "CPU-only (Streamlit Cloud)"),
+    ("Komputasi", "CPU-only"),
 ]
 
 WORKFLOW_TEXT = (
