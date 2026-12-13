@@ -109,3 +109,35 @@ proyek/
     │   └── unsupervised/   # Katalog, FCM, graf Louvain, metrik, model, dan diagnostik
     └── views/              # Halaman UI Streamlit per modul (01–05)
 ```
+
+## Daftar File untuk Pengecekan
+
+### Model & Preprocessing (`src/model/`)
+
+| File | Isi / Fungsi Utama |
+| :--- | :--- |
+| `src/model/__init__.py` | Serialisasi model `.pkl` (`serialize_model`, `model_filename`) |
+| `src/model/transforms.py` | Imputasi (Median, Mean, Modus, KNN) & transformasi (Box-Cox, Yeo-Johnson, Log1p) |
+| `src/model/supervised/algorithms.py` | Daftar algoritma Klasifikasi & Regresi + catatan metode |
+| `src/model/supervised/estimators.py` | Instansiasi seluruh model Supervised (`CLASSIFIER_FACTORIES`, `REGRESSOR_FACTORIES`) |
+| `src/model/supervised/preprocessing.py` | Pembersihan baris, validasi target, split train/test, `ColumnTransformer` |
+| `src/model/supervised/evaluation.py` | Metrik evaluasi Klasifikasi & Regresi serta *feature importance* |
+| `src/model/supervised/pipeline.py` | Alur utama `run_supervised_analysis()` |
+| `src/model/supervised/plots.py` | Grafik Confusion Matrix, ROC, Aktual vs Prediksi, Residual, Feature Importance |
+| `src/model/unsupervised/algorithms.py` | Daftar algoritma Clustering + catatan metode |
+| `src/model/unsupervised/fcm.py` | Implementasi Fuzzy C-Means (`FuzzyCMeans`) & indeks validitas (PC, PE, XB) |
+| `src/model/unsupervised/graph.py` | Graf kemiripan k-NN & Graph-Based Louvain (`fit_louvain`) |
+| `src/model/unsupervised/metrics.py` | Scaling fitur, estimasi `eps` DBSCAN, Silhouette, Davies-Bouldin, Calinski-Harabasz |
+| `src/model/unsupervised/models.py` | Pemanggilan model K-Means, Agglomerative, FCM, GMM, DBSCAN, Louvain, Mean-Shift |
+| `src/model/unsupervised/pipeline.py` | Alur utama `run_unsupervised_analysis()` & profil cluster |
+| `src/model/unsupervised/plots.py` | Scatter 2D cluster, distribusi ukuran, heatmap profil |
+| `src/model/unsupervised/diagnostics.py` | Grafik diagnostik (FCM, GMM, DBSCAN k-dist, Elbow K-Means, Silhouette) |
+
+### Data, Halaman UI, dan Pengujian
+
+| Folder / File | Isi / Fungsi Utama |
+| :--- | :--- |
+| `src/data/` | `loader.py` (validasi CSV), `samples.py` (dataset contoh), `profiling.py` (ringkasan & rekomendasi tugas) |
+| `src/views/` | Halaman `home.py`, `upload.py` (+ `upload_preview.py`), `supervised.py` (+ `_params`, `_results`), `unsupervised.py` (+ `_params`, `_results`), `results.py`, `options.py` |
+| `src/ui/` | `theme.py` (palet & tema Plotly), `css_base.py`, `css_widgets.py`, `components.py` |
+| `tests/test_ml_pipeline.py` | Pengujian otomatis seluruh algoritma, imputasi/Box-Cox, ekspor model, dan manifest `index.html` |
