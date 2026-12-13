@@ -4,7 +4,7 @@
     <img src="assets/Logo_UNY.png" width="300" height = "300">
 </p>
 
-<h1 align="center">PROYEK MACHINE LEARNINGs</h1>
+<h1 align="center">PROYEK MACHINE LEARNING</h1>
 
 <p align="center">
     Universitas Negeri Yogyakarta
