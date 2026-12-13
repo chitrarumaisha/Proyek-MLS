@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import os
+import pickle
 import re
 import sys
 import unittest
@@ -23,6 +24,7 @@ from src.data import (
     load_csv_bytes,
     load_sample_dataset,
 )
+from src.model import model_filename, serialize_model
 from src.model.supervised import (
     CLASSIFICATION_ALGORITHMS,
     REGRESSION_ALGORITHMS,
@@ -132,6 +134,12 @@ class TestSupervisedPipeline(unittest.TestCase):
         if res["feature_importance"] is not None:
             self.assertIsInstance(plot_feature_importance(res["feature_importance"]), go.Figure)
 
+        raw_model = serialize_model(res["model"])
+        loaded_model = pickle.loads(raw_model)
+        preds = loaded_model.predict(self.bin_df[features].head(5))
+        self.assertEqual(len(preds), 5)
+        self.assertEqual(model_filename("model_klasifikasi", "Random Forest Classifier"), "model_klasifikasi_random_forest_classifier.pkl")
+
     def test_all_regression_algorithms_with_missing(self) -> None:
         df_na = self.diab_df.copy()
         df_na.loc[0, "bmi"] = np.nan
@@ -212,6 +220,9 @@ class TestUnsupervisedPipeline(unittest.TestCase):
             if diag_fig is not None:
                 self.assertIsInstance(diag_fig, go.Figure)
             self.assertGreater(len(res["result_df"].to_csv(index=False)), 50)
+            raw_bundle = serialize_model(res["model_bundle"])
+            loaded_bundle = pickle.loads(raw_bundle)
+            self.assertEqual(loaded_bundle["algorithm"], algo)
 
 
 class TestProjectStructure(unittest.TestCase):

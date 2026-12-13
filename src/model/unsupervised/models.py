@@ -30,6 +30,7 @@ class ClusterFit:
     algo_metrics: dict[str, Any] = field(default_factory=dict)
     extra_cols: dict[str, np.ndarray] = field(default_factory=dict)
     diagnostic: dict[str, Any] = field(default_factory=dict)
+    model: Any = None
 
 
 def _k(params: dict[str, Any], n: int) -> int:
@@ -46,7 +47,12 @@ def _fit_kmeans(X, p, rs) -> ClusterFit:
         n_init="auto",
         random_state=rs,
     )
-    fit = ClusterFit(km.fit_predict(X), km.cluster_centers_, {"WCSS (Inertia)": float(km.inertia_)})
+    fit = ClusterFit(
+        km.fit_predict(X),
+        km.cluster_centers_,
+        {"WCSS (Inertia)": float(km.inertia_)},
+        model=km,
+    )
 
     # Elbow curve for k = 2..min(8, n-1)
     max_k = min(8, n - 1)
@@ -60,7 +66,7 @@ def _fit_kmeans(X, p, rs) -> ClusterFit:
 def _fit_agglomerative(X, p, rs) -> ClusterFit:
     linkage = p.get("linkage", "ward")
     agg = AgglomerativeClustering(n_clusters=_k(p, len(X)), linkage=linkage)
-    return ClusterFit(agg.fit_predict(X), algo_metrics={"Linkage": linkage})
+    return ClusterFit(agg.fit_predict(X), algo_metrics={"Linkage": linkage}, model=agg)
 
 
 def _fit_fcm(X, p, rs) -> ClusterFit:
@@ -83,7 +89,7 @@ def _fit_fcm(X, p, rs) -> ClusterFit:
         "Iterasi Konvergensi": fcm.n_iter_,
     }
     diag = {"type": "fcm", "max_membership": np.max(u, axis=1), "objective_history": fcm.objective_history_}
-    return ClusterFit(fcm.labels_, fcm.centers_, metrics, extra, diag)
+    return ClusterFit(fcm.labels_, fcm.centers_, metrics, extra, diag, model=fcm)
 
 
 def _fit_gmm(X, p, rs) -> ClusterFit:
@@ -104,7 +110,7 @@ def _fit_gmm(X, p, rs) -> ClusterFit:
     extra = {f"Prob_Cluster_{cid}": np.round(probs[:, cid], 4) for cid in range(k)}
     extra["Prob_Maks"] = np.round(np.max(probs, axis=1), 4)
     diag = {"type": "gmm", "max_prob": np.max(probs, axis=1)}
-    return ClusterFit(labels, gmm.means_, metrics, extra, diag)
+    return ClusterFit(labels, gmm.means_, metrics, extra, diag, model=gmm)
 
 
 def _fit_dbscan(X, p, rs) -> ClusterFit:
@@ -112,7 +118,8 @@ def _fit_dbscan(X, p, rs) -> ClusterFit:
     eps = float(p.get("eps", suggest_dbscan_eps(X)))
     min_samples = min(int(p.get("min_samples", 5)), n)
     metric = p.get("metric", "euclidean")
-    labels = DBSCAN(eps=eps, min_samples=min_samples, metric=metric).fit_predict(X)
+    db = DBSCAN(eps=eps, min_samples=min_samples, metric=metric)
+    labels = db.fit_predict(X)
 
     n_noise = int(np.sum(labels == -1))
     metrics = {
@@ -122,7 +129,7 @@ def _fit_dbscan(X, p, rs) -> ClusterFit:
     k_eff = min(max(2, min_samples), n - 1)
     k_dist = np.sort(kth_neighbor_distances(X, k_eff, metric=metric))
     diag = {"type": "dbscan", "k_dist": k_dist, "eps": eps, "k_eff": k_eff}
-    return ClusterFit(labels, algo_metrics=metrics, diagnostic=diag)
+    return ClusterFit(labels, algo_metrics=metrics, diagnostic=diag, model=db)
 
 
 def _fit_louvain(X, p, rs) -> ClusterFit:
@@ -139,7 +146,12 @@ def _fit_mean_shift(X, p, rs) -> ClusterFit:
     else:
         bw = float(p.get("bandwidth", 1.0))
     ms = MeanShift(bandwidth=bw, bin_seeding=bool(p.get("bin_seeding", False)))
-    return ClusterFit(ms.fit_predict(X), ms.cluster_centers_, {"Bandwidth Digunakan": round(bw, 4)})
+    return ClusterFit(
+        ms.fit_predict(X),
+        ms.cluster_centers_,
+        {"Bandwidth Digunakan": round(bw, 4)},
+        model=ms,
+    )
 
 
 FITTERS: dict[str, Callable[[np.ndarray, dict[str, Any], int], ClusterFit]] = {

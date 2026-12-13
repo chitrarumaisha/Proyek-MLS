@@ -136,3 +136,17 @@ def add_history(entry: dict[str, str]) -> None:
     history = st.session_state.get("experiment_history", [])
     history.append(entry)
     st.session_state["experiment_history"] = history
+
+
+def model_download_button(label: str, model_obj: Any, filename: str, key: str) -> None:
+    """Render a download button for a serialized pickle model."""
+    from src.model import serialize_model
+
+    st.download_button(
+        label=label,
+        data=serialize_model(model_obj),
+        file_name=filename,
+        mime="application/octet-stream",
+        key=key,
+        **stretch_kwargs(st.download_button),
+    )

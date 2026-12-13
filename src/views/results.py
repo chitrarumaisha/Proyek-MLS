@@ -7,9 +7,11 @@ from typing import Any
 import pandas as pd
 import streamlit as st
 
+from src.model import model_filename
 from src.model.supervised import plot_actual_vs_predicted, plot_confusion_matrix
 from src.ui.components import (
     fmt_metric,
+    model_download_button,
     nav_button,
     render_empty_state,
     render_metric_strip,
@@ -17,6 +19,7 @@ from src.ui.components import (
     render_section_header,
     show_chart,
     show_table,
+    stretch_kwargs,
 )
 from src.model.unsupervised import plot_cluster_scatter_2d
 from src.views.options import PAGE_SUPERVISED, PAGE_UNSUPERVISED
@@ -63,13 +66,24 @@ def _render_supervised_tab(sup_res: dict[str, Any] | None) -> None:
     st.markdown("##### Tabel Hasil Prediksi Data Uji")
     show_table(pred_df.head(50))
 
-    st.download_button(
-        label="Unduh Hasil Prediksi Supervised (CSV)",
-        data=pred_df.to_csv(index=False).encode("utf-8"),
-        file_name=f"hasil_supervised_{sup_res['task'].lower()}.csv",
-        mime="text/csv",
-        key="download_sup_csv",
-    )
+    c_dl1, c_dl2 = st.columns(2)
+    with c_dl1:
+        st.download_button(
+            label="Unduh Hasil Prediksi Supervised (CSV)",
+            data=pred_df.to_csv(index=False).encode("utf-8"),
+            file_name=f"hasil_supervised_{sup_res['task'].lower()}.csv",
+            mime="text/csv",
+            key="download_sup_csv",
+            **stretch_kwargs(st.download_button),
+        )
+    with c_dl2:
+        if sup_res.get("model") is not None:
+            model_download_button(
+                label="Unduh Model Terlatih (.pkl)",
+                model_obj=sup_res["model"],
+                filename=model_filename(f"model_{sup_res['task'].lower()}", sup_res["algorithm"]),
+                key="download_sup_model_res",
+            )
 
 
 def _render_unsupervised_tab(uns_res: dict[str, Any] | None) -> None:
@@ -109,13 +123,24 @@ def _render_unsupervised_tab(uns_res: dict[str, Any] | None) -> None:
     st.markdown("##### Tabel Keanggotaan Cluster")
     show_table(res_df.head(50))
 
-    st.download_button(
-        label="Unduh Hasil Keanggotaan Clustering (CSV)",
-        data=res_df.to_csv(index=False).encode("utf-8"),
-        file_name="hasil_clustering_unsupervised.csv",
-        mime="text/csv",
-        key="download_uns_csv",
-    )
+    c_dl1, c_dl2 = st.columns(2)
+    with c_dl1:
+        st.download_button(
+            label="Unduh Hasil Keanggotaan Clustering (CSV)",
+            data=res_df.to_csv(index=False).encode("utf-8"),
+            file_name="hasil_clustering_unsupervised.csv",
+            mime="text/csv",
+            key="download_uns_csv",
+            **stretch_kwargs(st.download_button),
+        )
+    with c_dl2:
+        if uns_res.get("model_bundle") is not None:
+            model_download_button(
+                label="Unduh Model Clustering (.pkl)",
+                model_obj=uns_res["model_bundle"],
+                filename=model_filename("model_clustering", uns_res["algorithm"]),
+                key="download_uns_model_res",
+            )
 
 
 def _render_history_tab(history: list[dict[str, Any]]) -> None:

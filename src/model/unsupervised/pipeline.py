@@ -134,4 +134,10 @@ def run_unsupervised_analysis(
         "profile_df": _build_profile(work_df, feature_cols, result_df["Cluster"]),
         "result_df": result_df,
         "diagnostic_data": diagnostic,
+        "model_bundle": {
+            "algorithm": algo_name,
+            "feature_cols": list(feature_cols),
+            "scaling_method": scaling_method,
+            "model": fit.model,
+        },
     }

@@ -6,8 +6,10 @@ from typing import Any
 
 import streamlit as st
 
+from src.model import model_filename
 from src.ui.components import (
     fmt_metric,
+    model_download_button,
     nav_button,
     render_metric_strip,
     render_section_header,
@@ -66,4 +68,14 @@ def render_unsupervised_results(res: dict[str, Any]) -> None:
     st.markdown("##### Pratinjau Keanggotaan Cluster per Observasi")
     show_table(res["result_df"].head(30))
 
-    nav_button("Buka Modul Hasil untuk Unduh CSV", key="uns_go_results", target_page=PAGE_RESULTS)
+    c_act1, c_act2 = st.columns(2)
+    with c_act1:
+        nav_button("Buka Modul Hasil untuk Unduh CSV", key="uns_go_results", target_page=PAGE_RESULTS, stretch=True)
+    with c_act2:
+        if res.get("model_bundle") is not None:
+            model_download_button(
+                label="Unduh Model Clustering (.pkl)",
+                model_obj=res["model_bundle"],
+                filename=model_filename("model_clustering", res["algorithm"]),
+                key="uns_download_model",
+            )

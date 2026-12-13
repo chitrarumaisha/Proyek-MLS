@@ -6,6 +6,7 @@ from typing import Any
 
 import streamlit as st
 
+from src.model import model_filename
 from src.model.supervised import (
     plot_actual_vs_predicted,
     plot_confusion_matrix,
@@ -15,6 +16,7 @@ from src.model.supervised import (
 )
 from src.ui.components import (
     fmt_metric,
+    model_download_button,
     nav_button,
     render_metric_strip,
     render_section_header,
@@ -93,4 +95,14 @@ def render_supervised_results(res: dict[str, Any]) -> None:
     st.markdown("##### Pratinjau Hasil Prediksi pada Data Uji")
     show_table(res["predictions_df"].head(30))
 
-    nav_button("Buka Modul Hasil untuk Unduh CSV", key="sup_go_results", target_page=PAGE_RESULTS)
+    c_act1, c_act2 = st.columns(2)
+    with c_act1:
+        nav_button("Buka Modul Hasil untuk Unduh CSV", key="sup_go_results", target_page=PAGE_RESULTS, stretch=True)
+    with c_act2:
+        if res.get("model") is not None:
+            model_download_button(
+                label="Unduh Model Terlatih (.pkl)",
+                model_obj=res["model"],
+                filename=model_filename(f"model_{res['task'].lower()}", res["algorithm"]),
+                key="sup_download_model",
+            )

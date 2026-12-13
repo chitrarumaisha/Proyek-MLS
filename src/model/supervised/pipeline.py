@@ -71,6 +71,7 @@ def run_supervised_analysis(
         "scale_numeric": bool(scale_numeric),
         "impute_strategy": impute_strategy,
         "feature_importance": fi_df,
+        "model": pipeline,
     }
 
     if task == "Klasifikasi":
