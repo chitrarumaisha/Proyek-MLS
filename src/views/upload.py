@@ -86,7 +86,7 @@ def render_upload_page() -> None:
         index_label="Modul 02 / Input & Eksplorasi Awal",
         title="Unggah Dataset",
         subtitle=(
-            "Unggah file dengan format CSV dengan ketentuan: maksimal 5 MB, 5.000 baris, dan 30 variabel, "
+            "Unggah dataset dalam format CSV dengan ketentuan: maksimal 5 MB, 5.000 baris, dan 30 variabel, "
             "atau muat contoh dataset untuk analisis berbasis Supervised dan Unsupervised Learning."
         ),
     )
