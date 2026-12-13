@@ -44,28 +44,28 @@ SYSTEM_SPECS = [
 ]
 
 WORKFLOW_TEXT = (
-    "Unggah dataset CSV Anda atau muat salah satu dataset contoh yang tersedia, periksa "
-    "ringkasan variabel dan missing value, lalu pilih metode Supervised Learning atau "
-    "Unsupervised Learning beserta parameternya. Seluruh hasil evaluasi, grafik, dan tabel "
-    "prediksi maupun keanggotaan cluster dapat diunduh kembali dalam format CSV pada modul Hasil."
+    "Unggah dataset CSV Anda atau muat salah satu dataset contoh yang tersedia, aplikasi "
+    "akan menampilan ringkasan variabel dan missing value. Kemudian pilih metode Supervised "
+    "Learning atau Unsupervised Learning beserta parameternya. Seluruh hasil evaluasi, grafik, "
+    "dan tabel prediksi maupun hasil klasifikasi dan clustering dapat diunduh kembali dalam "
+    "format CSV pada modul Hasil. "
 )
 
 METHOD_CARDS = [
     (
         "Supervised: Klasifikasi",
         "Random Forest, Decision Tree, Support Vector Machine (SVC), AdaBoost, Bagging, "
-        "Gradient Boosting, dan Logistic Regression lengkap dengan Confusion Matrix serta Kurva ROC.",
+        "Gradient Boosting, dan Logistic Regression",
     ),
     (
         "Supervised: Regresi",
-        "Random Forest, Decision Tree, Support Vector Regression (SVR), Regresi Nonlinear "
-        "(Polinomial / B-Spline), AdaBoost, Bagging, dan Gradient Boosting dengan evaluasi "
-        "R2, RMSE, MAE, dan MAPE.",
+        "Random Forest, Decision Tree, Support Vector Regression (SVR), Regresi Nonlinear, "
+        "AdaBoost, Bagging, dan Gradient Boosting",
     ),
     (
-        "Unsupervised Clustering",
-        "K-Means dan Agglomerative sebagai baseline, serta metode Advanced Clustering: "
-        "Fuzzy C-Means (FCM), GMM (EM), DBSCAN, Graph-Based Louvain, dan Mean-Shift.",
+        "Unsupervised: Clustering",
+        "Analisis Hirearki dan K-means sebagai baseline, serta metode Advanced Clustering "
+        "yakni: Fuzzy C-Means (FCM), GMM (EM), DBSCAN, Graph-Based Louvain, dan Mean-Shift.",
     ),
 ]
 
@@ -100,8 +100,8 @@ def render_home_page() -> None:
         title="StatML Studio",
         subtitle=(
             "Aplikasi web interaktif untuk menjalankan analisis Supervised Learning "
-            "(Klasifikasi dan Regresi) serta Unsupervised Learning (Baseline dan Advanced Clustering) "
-            "berbasis CPU tanpa perlu menulis kode program secara langsung."
+            "berupa klasifikasi dan regresi serta Unsupervised Learning berupa baseline "
+            "dan Advanced Clustering berbasis CPU tanpa perlu menulis kode program secara langsung."
         ),
     )
 
