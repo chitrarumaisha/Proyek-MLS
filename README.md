@@ -1,5 +1,15 @@
 # StatML Studio
 
+<p align="center">
+    <img src="assets/Logo_UNY.png" width="120">
+</p>
+
+<h1 align="center">PROYEK STATISTIKA MULTIVARIAT</h1>
+
+<p align="center">
+    Universitas Negeri Yogyakarta
+</p>
+
 Aplikasi web interaktif untuk analisis **Supervised Learning** (Klasifikasi dan Regresi) serta **Unsupervised Learning** (Baseline dan Advanced Clustering) berbasis **Python Streamlit**. Proyek ini dikembangkan untuk memenuhi tugas *Project-Based Learning: Machine Learning Model Deployment* pada mata kuliah Pembelajaran Mesin Statistika, Program Sarjana Statistika, FMIPA Universitas Negeri Yogyakarta (UNY).
 
 ## Tautan Pengumpulan
@@ -17,7 +27,7 @@ Daftar anggota diurutkan menaik berdasarkan NIM:
 | `24031030002` | Chitra Rumaisha Ulfa | Modul Graph-Based Louvain Clustering, Validasi Dataset, dan Dokumentasi Pengguna |
 | `24031030009` | Muhammad Ridlolloh | Modul Supervised Learning Klasifikasi dan Pipeline Preprocessing Data |
 | `24031030028` | Jesica Meilia Mutiara Anjani | Modul Gaussian Mixture Model (GMM - EM) dan Visualisasi Evaluasi Model |
-| `24031030029` | Sakti Mahamboro | Modul Supervised Learning Regresi, Ekspor Hasil CSV, dan Pengujian Dataset |
+| `24031030029` | Sakti Mahamboro | Modul Supervised Learning Regresi, Ekspor Hasil CSV, dan Pengujian Dataset serta malkukan deployment |
 
 ## Fitur Utama Aplikasi
 
