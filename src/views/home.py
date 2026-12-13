@@ -101,7 +101,7 @@ def render_home_page() -> None:
         subtitle=(
             "Aplikasi web interaktif untuk menjalankan analisis Supervised Learning "
             "berupa klasifikasi dan regresi serta Unsupervised Learning berupa baseline "
-            "dan Advanced Clustering berbasis CPU tanpa perlu menulis kode program secara langsung."
+            "dan Advanced Clustering berbasis CPU."
         ),
     )
 
