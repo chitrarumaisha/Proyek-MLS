@@ -1,7 +1,7 @@
 # StatML Studio
 
 <p align="center">
-    <img src="assets/Logo_UNY.png" width="120">
+    <img src="assets/Logo_UNY.png" width="300" height = "300">
 </p>
 
 <h1 align="center">PROYEK STATISTIKA MULTIVARIAT</h1>
