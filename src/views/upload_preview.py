@@ -7,7 +7,7 @@ import plotly.graph_objects as go
 import streamlit as st
 
 from src.data import build_categorical_summary, build_column_summary
-from src.ui.components import render_metric_strip, render_section_header, show_chart, show_table
+from src.ui.components import render_metric_strip, render_section_header, show_chart, show_notice, show_table
 from src.ui.theme import PALETTE, apply_chart_theme
 
 
@@ -56,7 +56,7 @@ def _render_variables_tab(df: pd.DataFrame) -> None:
     show_table(summary_df)
     missing_df = summary_df[summary_df["Missing Value"] > 0]
     if missing_df.empty:
-        st.info("Tidak ditemukan missing value pada dataset ini.")
+        show_notice("info", "Tidak ditemukan missing value pada dataset ini.")
     else:
         show_chart(_plot_missing(missing_df))
 

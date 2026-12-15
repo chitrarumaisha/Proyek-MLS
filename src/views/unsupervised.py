@@ -1,4 +1,4 @@
-"""Unsupervised Learning page (04 Unsupervised Learning) for StatML Studio."""
+"""Unsupervised Learning page for StatML Studio."""
 
 from __future__ import annotations
 
@@ -10,6 +10,7 @@ from src.ui.components import (
     render_empty_state,
     render_page_header,
     render_section_header,
+    show_notice,
 )
 from src.model.unsupervised import (
     CLUSTERING_ALGORITHMS,
@@ -26,11 +27,12 @@ from src.views.unsupervised_results import render_unsupervised_results
 def render_unsupervised_page() -> None:
     """Render Unsupervised Learning configuration, execution, and cluster visualizations."""
     render_page_header(
-        index_label="Modul 04 / Pembelajaran Tak Terawasi",
+        index_label="Pembelajaran Tak Terawasi",
         title="Unsupervised Learning: Baseline dan Advanced Clustering",
         subtitle=(
-            "Pilih fitur numerik, tentukan algoritma clustering (termasuk metode Advanced Clustering "
-            "seperti Fuzzy C-Means, GMM, DBSCAN, Graph-Based Louvain, dan Mean-Shift), lalu evaluasi struktur cluster."
+            "Pilih fitur numerik, tentukan algoritma clustering dari metode baseline hingga "
+            "advanced seperti Fuzzy C-Means, GMM, DBSCAN, Graph-Based Louvain, dan Mean-Shift, "
+            "lalu evaluasi struktur cluster."
         ),
     )
 
@@ -50,27 +52,29 @@ def render_unsupervised_page() -> None:
 
     numeric_cols = df.select_dtypes(include=["number"]).columns.tolist()
     if not numeric_cols:
-        st.error(
+        show_notice(
+            "error",
             "Dataset aktif tidak memiliki variabel numerik. Algoritma clustering memerlukan "
-            "minimal satu kolom numerik."
+            "minimal satu kolom numerik.",
         )
         return
 
     render_section_header("Konfigurasi Clustering")
-    feature_cols = st.multiselect(
-        "Pilih Fitur Numerik untuk Clustering",
-        options=numeric_cols,
-        default=numeric_cols,
-        key="uns_features",
-    )
+    with st.container(border=True):
+        feature_cols = st.multiselect(
+            "Pilih Fitur Numerik untuk Clustering",
+            options=numeric_cols,
+            default=numeric_cols,
+            key="uns_features",
+        )
 
-    algo_name = st.selectbox(
-        "Pilih Algoritma Clustering",
-        options=CLUSTERING_ALGORITHMS,
-        index=2,  # Default to Fuzzy C-Means / FCM (Advanced)
-        key="uns_algo_select",
-    )
-    st.caption(get_clustering_notes(algo_name))
+        algo_name = st.selectbox(
+            "Pilih Algoritma Clustering",
+            options=CLUSTERING_ALGORITHMS,
+            index=2,  # Default to Fuzzy C-Means / FCM (Advanced)
+            key="uns_algo_select",
+        )
+        st.caption(get_clustering_notes(algo_name))
 
     with st.expander("Pengaturan Parameter Algoritma dan Preprocessing", expanded=True):
         c_prep1, c_prep2, c_prep3, c_prep4 = st.columns(4)
@@ -132,15 +136,16 @@ def render_unsupervised_page() -> None:
                         "Ringkasan Metrik": f"Cluster={res['n_clusters_found']}, Silhouette={sil_txt}",
                     }
                 )
-                st.success(f"Analisis {algo_name} selesai dijalankan.")
+                show_notice("success", f"Analisis {algo_name} selesai dijalankan.")
             except Exception as exc:
-                st.error(f"Gagal menjalankan clustering: {exc}")
+                show_notice("error", f"Gagal menjalankan clustering: {exc}")
 
     res = st.session_state.get("unsupervised_result")
     if not res:
-        st.info(
+        show_notice(
+            "info",
             "Pilih fitur numerik dan algoritma clustering di atas, lalu tekan "
-            "'Jalankan Analisis Clustering' untuk melihat keanggotaan cluster dan metrik evaluasi."
+            "'Jalankan Analisis Clustering' untuk melihat keanggotaan cluster dan metrik evaluasi.",
         )
         return
 

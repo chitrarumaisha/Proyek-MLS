@@ -2,8 +2,10 @@
 
 from __future__ import annotations
 
+import base64
 import html
 import inspect
+import os
 from typing import Any, Callable, Iterable
 
 import pandas as pd
@@ -12,6 +14,26 @@ import streamlit as st
 
 from src.ui.css_base import BASE_CSS
 from src.ui.css_widgets import WIDGET_CSS
+
+
+_PROJECT_ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+_PAGE_ICONS = {
+    "Beranda": "bi-house-door",
+    "Unggah Data": "bi-cloud-upload",
+    "Supervised Learning": "bi-cpu",
+    "Unsupervised Learning": "bi-diagram-3",
+    "Hasil dan Unduh": "bi-file-earmark-arrow-down",
+}
+
+
+def load_uny_logo_data_uri() -> str:
+    """Return base64 data URI for assets/Logo_UNY.png, or empty string if missing."""
+    logo_path = os.path.join(_PROJECT_ROOT, "assets", "Logo_UNY.png")
+    if not os.path.exists(logo_path):
+        return ""
+    with open(logo_path, "rb") as f:
+        b64 = base64.b64encode(f.read()).decode("ascii")
+    return f"data:image/png;base64,{b64}"
 
 
 def inject_styles() -> None:
@@ -38,6 +60,25 @@ def show_chart(fig: go.Figure | None) -> None:
 def show_table(df: pd.DataFrame, hide_index: bool = True) -> None:
     """Render a DataFrame at full container width."""
     st.dataframe(df, hide_index=hide_index, **stretch_kwargs(st.dataframe))
+
+
+_NOTICE_ICONS = {
+    "success": "bi-check-circle-fill",
+    "info": "bi-info-circle-fill",
+    "warning": "bi-exclamation-triangle-fill",
+    "error": "bi-x-circle-fill",
+}
+
+
+def show_notice(kind: str, message: str) -> None:
+    """Render a crisp Bento status banner with a Bootstrap Icon."""
+    icon = _NOTICE_ICONS.get(kind, "bi-info-circle-fill")
+    st.html(
+        f'<div class="status-banner status-{html.escape(kind)}">'
+        f'<i class="bi {icon} status-icon"></i>'
+        f"<span>{html.escape(message)}</span>"
+        f"</div>"
+    )
 
 
 def fmt_metric(val: Any, decimals: int = 4) -> str:
@@ -75,6 +116,22 @@ def nav_button(
     )
 
 
+def render_topbar(active_page: str) -> None:
+    """Render top Bento bar with Bootstrap Icon context indicator and Tim E UNY badge."""
+    icon = _PAGE_ICONS.get(active_page, "bi-grid")
+    st.html(
+        f"""
+        <div class="topbar-bento">
+            <div class="topbar-search"><i class="bi {icon} icon-lead"></i>StatML Studio / {html.escape(active_page)}</div>
+            <div class="topbar-profile">
+                <span class="topbar-avatar">TE</span>
+                <span>Tim E UNY</span>
+            </div>
+        </div>
+        """
+    )
+
+
 def render_page_header(index_label: str, title: str, subtitle: str) -> None:
     """Render editorial top-ruled page header."""
     st.html(
@@ -88,27 +145,40 @@ def render_page_header(index_label: str, title: str, subtitle: str) -> None:
     )
 
 
-def render_section_header(title: str) -> None:
-    """Render top-ruled section title."""
+def render_section_header(title: str, icon: str | None = None) -> None:
+    """Render section title with an optional leading Bootstrap Icon."""
+    icon_html = f'<i class="bi {icon} icon-lead"></i>' if icon else ""
     st.html(
         f"""
         <div class="section-rule">
-            <h2 class="section-title">{html.escape(title)}</h2>
+            <h2 class="section-title">{icon_html}{html.escape(title)}</h2>
         </div>
         """
     )
 
 
-def render_metric_strip(items: Iterable[tuple[str, str, str]]) -> None:
-    """Render responsive metric strip using real computed figures."""
-    cards = [
-        f'<div class="metric-box">'
-        f'<div class="metric-label">{html.escape(label)}</div>'
-        f'<div class="metric-value">{html.escape(value)}</div>'
-        f'<div class="metric-note">{html.escape(note)}</div>'
-        f"</div>"
-        for label, value, note in items
-    ]
+def render_metric_strip(items: Iterable[tuple[str, ...]]) -> None:
+    """Render responsive Bento KPI strip (3-tuples or 4-tuples with Bootstrap icon)."""
+    cards = []
+    for item in items:
+        label, value, note = item[0], item[1], item[2]
+        icon = item[3] if len(item) > 3 else None
+        if icon:
+            head_html = (
+                f'<div class="metric-head">'
+                f'<div class="metric-label" style="margin-bottom:0">{html.escape(label)}</div>'
+                f'<span class="metric-icon"><i class="bi {icon}"></i></span>'
+                f"</div>"
+            )
+        else:
+            head_html = f'<div class="metric-label">{html.escape(label)}</div>'
+        cards.append(
+            f'<div class="metric-box">'
+            f"{head_html}"
+            f'<div class="metric-value">{html.escape(value)}</div>'
+            f'<div class="metric-note">{html.escape(note)}</div>'
+            f"</div>"
+        )
     st.html(f'<div class="metric-strip">{"".join(cards)}</div>')
 
 
@@ -123,7 +193,7 @@ def render_empty_state(
     st.html(
         f"""
         <div class="empty-state-box">
-            <div class="empty-state-title">{html.escape(title)}</div>
+            <div class="empty-state-title"><i class="bi bi-info-circle icon-lead"></i>{html.escape(title)}</div>
             <p class="empty-state-body">{html.escape(body)}</p>
         </div>
         """

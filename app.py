@@ -2,9 +2,17 @@
 
 from __future__ import annotations
 
+import html
+
 import streamlit as st
 
-from src.ui.components import inject_styles
+from src.ui.components import (
+    inject_styles,
+    load_uny_logo_data_uri,
+    navigate_to,
+    render_topbar,
+    stretch_kwargs,
+)
 from src.views import (
     PAGES,
     render_home_page,
@@ -15,11 +23,11 @@ from src.views import (
 )
 
 PAGE_RENDERERS = {
-    "01 Beranda": render_home_page,
-    "02 Unggah Data": render_upload_page,
-    "03 Supervised Learning": render_supervised_page,
-    "04 Unsupervised Learning": render_unsupervised_page,
-    "05 Hasil dan Unduh": render_results_page,
+    "Beranda": render_home_page,
+    "Unggah Data": render_upload_page,
+    "Supervised Learning": render_supervised_page,
+    "Unsupervised Learning": render_unsupervised_page,
+    "Hasil dan Unduh": render_results_page,
 }
 
 st.set_page_config(
@@ -31,7 +39,7 @@ st.set_page_config(
 inject_styles()
 
 for key, default in (
-    ("page", "01 Beranda"),
+    ("page", "Beranda"),
     ("pending_page", None),
     ("df", None),
     ("data_meta", None),
@@ -46,22 +54,38 @@ if st.session_state["pending_page"] in PAGES:
     st.session_state["page"] = st.session_state["pending_page"]
     st.session_state["pending_page"] = None
 
+if st.session_state["page"] not in PAGE_RENDERERS:
+    st.session_state["page"] = "Beranda"
+
 with st.sidebar:
+    logo_uri = load_uny_logo_data_uri()
+    logo_html = (
+        f'<img class="sidebar-brand-logo" src="{logo_uri}" alt="Logo UNY" />'
+        if logo_uri
+        else '<span class="metric-icon"><i class="bi bi-mortarboard-fill"></i></span>'
+    )
     st.html(
-        """
+        f"""
         <div class="sidebar-brand">
-            <div class="sidebar-brand-title">StatML Studio</div>
-            <div class="sidebar-brand-meta">Tim E | Statistika FMIPA UNY</div>
+            {logo_html}
+            <div>
+                <div class="sidebar-brand-title">StatML Studio</div>
+                <div class="sidebar-brand-meta">Platform Pembelajaran Mesin UNY</div>
+            </div>
         </div>
         """
     )
 
-    selected_page = st.radio(
-        "Navigasi Modul",
-        options=PAGES,
-        key="page",
-        label_visibility="collapsed",
-    )
+    selected_page = st.session_state["page"]
+    for idx, page_name in enumerate(PAGES):
+        st.button(
+            page_name,
+            key=f"sidebar_nav_{idx}",
+            type="primary" if page_name == selected_page else "secondary",
+            on_click=navigate_to,
+            args=(page_name,),
+            **stretch_kwargs(st.button),
+        )
 
     meta = st.session_state.get("data_meta")
     sup_res = st.session_state.get("supervised_result")
@@ -78,12 +102,13 @@ with st.sidebar:
     st.html(
         f"""
         <div class="sidebar-status">
-            <div class="sidebar-status-title">Status Sesi</div>
-            <div><strong>Dataset:</strong> {ds_txt}</div>
-            <div><strong>Supervised:</strong> {sup_txt}</div>
-            <div><strong>Unsupervised:</strong> {uns_txt}</div>
+            <div class="sidebar-status-title"><i class="bi bi-activity icon-lead"></i>Status Sesi</div>
+            <div><i class="bi bi-table icon-lead"></i><strong>Dataset:</strong> {html.escape(ds_txt)}</div>
+            <div><i class="bi bi-cpu icon-lead"></i><strong>Supervised:</strong> {html.escape(sup_txt)}</div>
+            <div><i class="bi bi-diagram-3 icon-lead"></i><strong>Unsupervised:</strong> {html.escape(uns_txt)}</div>
         </div>
         """
     )
 
+render_topbar(selected_page)
 PAGE_RENDERERS[selected_page]()

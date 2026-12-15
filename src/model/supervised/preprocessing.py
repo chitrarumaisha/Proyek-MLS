@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from typing import Any
 
+import numpy as np
 import pandas as pd
 from sklearn.compose import ColumnTransformer
 from sklearn.impute import SimpleImputer
@@ -92,6 +93,47 @@ def split_data(X: pd.DataFrame, y: pd.Series, stratify: Any, test_size: float, r
         random_state=int(random_state),
         stratify=stratify,
     )
+
+
+def balanced_test_split(
+    X: pd.DataFrame,
+    y: pd.Series,
+    test_size: float,
+    random_state: int,
+) -> tuple[pd.DataFrame, pd.DataFrame, pd.Series, pd.Series, str]:
+    """Sample an equal number of real observations per class for the test set."""
+    counts = y.value_counts()
+    if int(counts.min()) < 2:
+        X_tr, X_te, y_tr, y_te = split_data(X, y, None, test_size, random_state)
+        return (
+            X_tr,
+            X_te,
+            y_tr,
+            y_te,
+            "Data uji seimbang dilewati karena ada kelas dengan hanya 1 observasi; pembagian acak digunakan.",
+        )
+
+    n_classes = len(counts)
+    desired_per_class = max(1, int(round((len(y) * float(test_size)) / n_classes)))
+    n_per_class = min(desired_per_class, max(1, int(counts.min()) // 2))
+
+    rng = np.random.default_rng(int(random_state))
+    y_arr = y.to_numpy()
+    test_indices: list[int] = []
+    for cls in counts.index:
+        cls_pos = np.flatnonzero(y_arr == cls)
+        chosen = rng.choice(cls_pos, size=n_per_class, replace=False)
+        test_indices.extend(chosen.tolist())
+
+    test_mask = np.zeros(len(y), dtype=bool)
+    test_mask[test_indices] = True
+    train_pos = np.flatnonzero(~test_mask)
+    test_pos = np.flatnonzero(test_mask)
+    rng.shuffle(train_pos)
+    rng.shuffle(test_pos)
+
+    note = f"Data uji seimbang aktif: {n_per_class} observasi asli per kelas di data uji."
+    return X.iloc[train_pos], X.iloc[test_pos], y.iloc[train_pos], y.iloc[test_pos], note
 
 
 def build_preprocessor(

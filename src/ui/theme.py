@@ -1,33 +1,35 @@
-"""Color palette and shared Plotly chart theme."""
+"""Color palette (UNY Blue) and shared Plotly chart theme."""
 
 from __future__ import annotations
 
 import plotly.graph_objects as go
 
 PALETTE = {
-    "bg": "#F7F5F0",
+    "bg": "#EEF3FA",
     "surface": "#FFFFFF",
-    "sidebar": "#EFECE4",
-    "border": "#C9CFD8",
-    "border_strong": "#64707D",
-    "ink": "#1A1D21",
-    "ink_secondary": "#4A515B",
-    "primary": "#124559",
-    "primary_soft": "#E6F0F4",
-    "accent": "#B54708",
-    "accent_hover": "#9A3412",
-    "accent_active": "#7C2D12",
+    "sidebar": "#FFFFFF",
+    "border": "#DDE6F2",
+    "border_strong": "#94A3B8",
+    "ink": "#0F172A",
+    "ink_secondary": "#475569",
+    "primary": "#002D72",
+    "primary_hover": "#0B4F9C",
+    "primary_soft": "#EAF2FC",
+    "accent": "#002D72",
+    "accent_hover": "#0B4F9C",
+    "accent_active": "#001F52",
+    "gold": "#D4A017",
 }
 
 CHART_COLORS = [
-    "#124559",
-    "#B54708",
-    "#2E7D6B",
-    "#6D28D9",
-    "#B45309",
-    "#1D4ED8",
+    "#002D72",
     "#0F766E",
-    "#9F1239",
+    "#D4A017",
+    "#0B4F9C",
+    "#2563EB",
+    "#B45309",
+    "#1E40AF",
+    "#475569",
 ]
 
 NOISE_COLOR = "#7A8490"
@@ -38,7 +40,7 @@ def _axis_style(title: str) -> dict:
         title_text=title,
         automargin=True,
         showgrid=True,
-        gridcolor="#E5E7EB",
+        gridcolor="#E2E8F0",
         linecolor=PALETTE["border_strong"],
         tickfont=dict(color=PALETTE["ink_secondary"]),
         title_font=dict(color=PALETTE["ink"]),
@@ -52,11 +54,11 @@ def apply_chart_theme(
     y_title: str = "",
     height: int = 430,
 ) -> go.Figure:
-    """Apply consistent paper-and-ink Plotly styling with accessible contrast."""
+    """Apply consistent UNY Blue Bento Plotly styling with accessible contrast."""
     fig.update_layout(
         title=dict(
             text=title,
-            font=dict(family="Newsreader, Georgia, serif", size=18, color=PALETTE["ink"]),
+            font=dict(family="Plus Jakarta Sans, sans-serif", size=16, color=PALETTE["ink"]),
             x=0.02,
             xanchor="left",
         ),
@@ -65,9 +67,9 @@ def apply_chart_theme(
         font=dict(family="Plus Jakarta Sans, sans-serif", size=12, color=PALETTE["ink"]),
         colorway=CHART_COLORS,
         height=height,
-        margin=dict(l=56, r=28, t=58, b=52),
+        margin=dict(l=56, r=28, t=54, b=50),
         legend=dict(
-            bgcolor="rgba(255,255,255,0.9)",
+            bgcolor="rgba(255,255,255,0.92)",
             bordercolor=PALETTE["border"],
             borderwidth=1,
             font=dict(size=11, color=PALETTE["ink"]),
