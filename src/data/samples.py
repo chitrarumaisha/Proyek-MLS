@@ -13,32 +13,56 @@ PROJECT_ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(_
 DATA_DIR = os.path.join(PROJECT_ROOT, "data")
 
 SAMPLE_DATASETS: dict[str, dict[str, str]] = {
-    "Iris (150 baris x 5 kolom - Klasifikasi Multikelas & Clustering)": {
+    "Iris - 150 baris x 5 kolom, Klasifikasi & Clustering": {
         "path": os.path.join(DATA_DIR, "iris_klasifikasi_clustering.csv"),
         "filename": "iris_klasifikasi_clustering.csv",
         "description": (
-            "Dataset morfologi bunga Iris (Sepal dan Petal) dengan 3 spesies: "
-            "setosa, versicolor, virginica."
+            "Dataset morfologi bunga Iris untuk 3 spesies: setosa, versicolor, dan virginica."
         ),
-        "recommended": "Klasifikasi (target: Species) atau Clustering (4 fitur numerik).",
+        "recommended": "Klasifikasi dengan target Species atau Clustering 4 fitur numerik.",
     },
-    "Kelulusan Mahasiswa (200 baris x 5 kolom - Klasifikasi Biner)": {
+    "Kelulusan Mahasiswa - 200 baris x 5 kolom, Klasifikasi Biner": {
         "path": os.path.join(DATA_DIR, "kelulusan_mahasiswa_klasifikasi.csv"),
         "filename": "kelulusan_mahasiswa_klasifikasi.csv",
         "description": (
-            "Data jam belajar, kehadiran, nilai tugas, jam tidur, dan status kelulusan "
-            "mahasiswa (0/1)."
+            "Data jam belajar, kehadiran, nilai tugas, jam tidur, dan status kelulusan mahasiswa."
         ),
-        "recommended": "Klasifikasi Biner (target: lulus).",
+        "recommended": "Klasifikasi Biner dengan target lulus.",
     },
-    "Diabetes Benchmark (442 baris x 11 kolom - Regresi & Clustering)": {
+    "Diabetes Benchmark - 442 baris x 11 kolom, Regresi & Clustering": {
         "path": os.path.join(DATA_DIR, "diabetes_regresi.csv"),
         "filename": "diabetes_regresi.csv",
         "description": (
             "Dataset Efron et al. (2004) berisi 10 prediktor klinis terstandar dan ukuran "
             "progresi penyakit."
         ),
-        "recommended": "Regresi (target: progression) atau Clustering fitur klinis.",
+        "recommended": "Regresi dengan target progression atau Clustering fitur klinis.",
+    },
+    "Deteksi Fraud - 250 baris x 6 kolom, Imbalanced & Missing Value": {
+        "path": os.path.join(DATA_DIR, "deteksi_fraud_imbalanced_missing.csv"),
+        "filename": "deteksi_fraud_imbalanced_missing.csv",
+        "description": (
+            "Data transaksi tidak seimbang sekitar 90% normal vs 10% fraud, fitur kategorik kanal, "
+            "dan sekitar 5% missing value."
+        ),
+        "recommended": "Klasifikasi Imbalanced dengan SMOTE, Oversampling, atau Class Weight serta Imputasi KNN.",
+    },
+    "Harga Rumah - 220 baris x 6 kolom, Regresi Skewed & Missing": {
+        "path": os.path.join(DATA_DIR, "harga_rumah_regresi_skewed.csv"),
+        "filename": "harga_rumah_regresi_skewed.csv",
+        "description": (
+            "Data luas tanah, bangunan, jarak, umur bangunan bernilai positif dan skewed ke kanan, "
+            "kategori zona, serta sekitar 5% missing value."
+        ),
+        "recommended": "Regresi atau Regresi Nonlinear dengan transformasi Box-Cox atau Log1p.",
+    },
+    "Segmentasi Pelanggan - 240 baris x 4 kolom, Outlier & Missing": {
+        "path": os.path.join(DATA_DIR, "pelanggan_clustering_outlier.csv"),
+        "filename": "pelanggan_clustering_outlier.csv",
+        "description": (
+            "Data numerik 3 segmen pelanggan dengan 12 titik outlier dan beberapa missing value."
+        ),
+        "recommended": "Clustering DBSCAN, FCM, GMM, Louvain, atau Mean-Shift.",
     },
 }
 

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from typing import Any, Callable
 
+from sklearn.calibration import CalibratedClassifierCV
 from sklearn.ensemble import (
     AdaBoostClassifier,
     AdaBoostRegressor,
@@ -61,12 +62,15 @@ CLASSIFIER_FACTORIES: dict[str, Factory] = {
         criterion=p.get("criterion", "gini"),
         random_state=rs,
     ),
-    "Support Vector Machine (SVC)": lambda p, rs: SVC(
-        C=float(p.get("C", 1.0)),
-        kernel=p.get("kernel", "rbf"),
-        gamma=p.get("gamma", "scale"),
-        probability=True,
-        random_state=rs,
+    "Support Vector Machine (SVC)": lambda p, rs: CalibratedClassifierCV(
+        SVC(
+            C=float(p.get("C", 1.0)),
+            kernel=p.get("kernel", "rbf"),
+            gamma=p.get("gamma", "scale"),
+            random_state=rs,
+        ),
+        cv=3,
+        ensemble=False,
     ),
     "AdaBoost Classifier": lambda p, rs: AdaBoostClassifier(**_boost_kwargs(p, 50, 1.0), random_state=rs),
     "Bagging Classifier": lambda p, rs: BaggingClassifier(**_bagging_kwargs(p), random_state=rs),

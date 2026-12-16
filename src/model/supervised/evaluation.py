@@ -141,3 +141,96 @@ def evaluate_regression(X_test, y_test, y_pred, n_features: int, target_col: str
         "residuals": residuals,
         "predictions_df": pred_df.reset_index(drop=True),
     }
+
+
+def check_class_imbalance_warnings(
+    y_all: pd.Series,
+    y_train: pd.Series,
+    y_test: pd.Series,
+    labels: list[str],
+) -> list[str]:
+    """Detect severe class imbalance or classes missing from train/test splits."""
+    warnings: list[str] = []
+    counts = y_all.value_counts()
+    if not counts.empty:
+        min_cls = str(counts.idxmin())
+        max_cls = str(counts.idxmax())
+        min_cnt = int(counts.min())
+        max_cnt = int(counts.max())
+        min_pct = (min_cnt / len(y_all)) * 100.0
+        ratio = max_cnt / max(min_cnt, 1)
+        if ratio >= 5.0 or min_pct < 10.0:
+            warnings.append(
+                f"Data target sangat tidak seimbang: kelas minoritas '{min_cls}' hanya "
+                f"{min_cnt} observasi atau {min_pct:.2f}% dibanding '{max_cls}' sebanyak "
+                f"{max_cnt} observasi dengan rasio {ratio:.1f}:1. Metrik seperti Accuracy dan "
+                "weighted average dapat terlihat tinggi meski kelas minoritas belum terdeteksi."
+            )
+
+    missing_test = [lbl for lbl in labels if lbl not in set(y_test.unique())]
+    if missing_test:
+        warnings.append(
+            f"Kelas {', '.join(missing_test)} tidak muncul pada data uji. "
+            "Nilai evaluasi seperti Accuracy 1.0000 atau ROC-AUC N/A hanya mencerminkan "
+            "kelas yang ada di data uji."
+        )
+
+    missing_train = [lbl for lbl in labels if lbl not in set(y_train.unique())]
+    if missing_train:
+        warnings.append(
+            f"Kelas {', '.join(missing_train)} tidak muncul pada data latih sehingga model "
+            "tidak mempelajari pola kelas tersebut."
+        )
+
+    return warnings
+
+
+def build_class_distribution(
+    y_all: pd.Series,
+    y_train_before: pd.Series,
+    y_train_after: np.ndarray,
+    y_test: pd.Series,
+    labels: list[str],
+) -> pd.DataFrame:
+    """Summarize per-class counts across total, train (before/after resampling), and test sets."""
+    total_counts = y_all.value_counts()
+    tr_before_counts = y_train_before.value_counts()
+    tr_after_counts = pd.Series(y_train_after).value_counts()
+    test_counts = y_test.value_counts()
+
+    n_all = max(len(y_all), 1)
+    max_cnt = int(total_counts.max()) if not total_counts.empty else 0
+    min_cnt = int(total_counts.min()) if not total_counts.empty else 0
+    ratio = max_cnt / max(min_cnt, 1)
+
+    rows = []
+    for lbl in labels:
+        n_total = int(total_counts.get(lbl, 0))
+        n_tr_before = int(tr_before_counts.get(lbl, 0))
+        n_tr_after = int(tr_after_counts.get(lbl, 0))
+        n_test = int(test_counts.get(lbl, 0))
+        pct = round((n_total / n_all) * 100.0, 2)
+
+        if n_test == 0:
+            note = "Tidak ada di data uji"
+        elif n_tr_before == 0:
+            note = "Tidak ada di data latih"
+        elif pct < 10.0:
+            note = "Minoritas (<10%)"
+        elif n_total == max_cnt and ratio >= 5.0:
+            note = "Mayoritas"
+        else:
+            note = "Seimbang"
+
+        rows.append(
+            {
+                "Kelas": lbl,
+                "Total": n_total,
+                "Proporsi (%)": pct,
+                "Latih Awal": n_tr_before,
+                "Latih Akhir": n_tr_after,
+                "Uji": n_test,
+                "Keterangan": note,
+            }
+        )
+    return pd.DataFrame(rows)

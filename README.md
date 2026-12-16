@@ -68,10 +68,13 @@ Daftar anggota diurutkan menaik berdasarkan NIM:
 
 ## Dataset Contoh untuk Pengujian
 
-Tiga berkas CSV tersedia pada folder `data/`:
-1. `data/iris_klasifikasi_clustering.csv` (150 baris x 5 kolom): cocok untuk Klasifikasi multikelas (`Species`) maupun Clustering 4 fitur morfologi.
-2. `data/kelulusan_mahasiswa_klasifikasi.csv` (200 baris x 5 kolom): cocok untuk Klasifikasi biner (`lulus`).
-3. `data/diabetes_regresi.csv` (442 baris x 11 kolom): cocok untuk Regresi (`progression`) maupun Clustering fitur klinis.
+Enam berkas CSV tersedia pada folder `data/` untuk menguji berbagai kondisi data:
+1. `data/iris_klasifikasi_clustering.csv` (150 baris x 5 kolom): data bersih untuk Klasifikasi multikelas (`Species`) maupun Clustering 4 fitur morfologi.
+2. `data/kelulusan_mahasiswa_klasifikasi.csv` (200 baris x 5 kolom): data bersih untuk Klasifikasi biner (`lulus`).
+3. `data/diabetes_regresi.csv` (442 baris x 11 kolom): data terstandar (mengandung nilai negatif) untuk Regresi (`progression`) maupun Clustering (cocok untuk Yeo-Johnson).
+4. `data/deteksi_fraud_imbalanced_missing.csv` (250 baris x 6 kolom): data *imbalanced* (~90% vs ~10%), fitur kategorik, dan *missing value* untuk menguji SMOTE, Oversampling, Class Weight, serta imputasi.
+5. `data/harga_rumah_regresi_skewed.csv` (220 baris x 6 kolom): fitur numerik positif *skewed* ke kanan, fitur kategorik, dan *missing value* untuk menguji Regresi, Box-Cox, dan Log1p.
+6. `data/pelanggan_clustering_outlier.csv` (240 baris x 4 kolom): data 3 cluster dengan *outlier* dan *missing value* untuk menguji DBSCAN, FCM, GMM, Louvain, dan Mean-Shift.
 
 ## Batasan Teknis
 

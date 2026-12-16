@@ -133,8 +133,8 @@ def _fit_dbscan(X, p, rs) -> ClusterFit:
 
 
 def _fit_louvain(X, p, rs) -> ClusterFit:
-    labels, metrics = fit_louvain(X, p, rs)
-    return ClusterFit(labels, algo_metrics=metrics)
+    labels, metrics, graph = fit_louvain(X, p, rs)
+    return ClusterFit(labels, algo_metrics=metrics, model={"graph": graph, "labels": labels})
 
 
 def _fit_mean_shift(X, p, rs) -> ClusterFit:

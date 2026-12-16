@@ -1,4 +1,4 @@
-"""Results and CSV Export page (05 Hasil dan Unduh) for StatML Studio."""
+"""Results and CSV Export page (Hasil dan Unduh) for StatML Studio."""
 
 from __future__ import annotations
 
@@ -18,6 +18,7 @@ from src.ui.components import (
     render_page_header,
     render_section_header,
     show_chart,
+    show_notice,
     show_table,
     stretch_kwargs,
 )
@@ -27,15 +28,17 @@ from src.views.options import PAGE_SUPERVISED, PAGE_UNSUPERVISED
 
 def _render_supervised_tab(sup_res: dict[str, Any] | None) -> None:
     if sup_res is None:
-        st.info("Belum ada hasil Supervised Learning pada sesi ini.")
+        show_notice("info", "Belum ada hasil Supervised Learning pada sesi ini.")
         nav_button("Jalankan Supervised Learning", key="res_tab_go_sup", target_page=PAGE_SUPERVISED)
         return
 
-    render_section_header(f"Model Terakhir: {sup_res['algorithm']} ({sup_res['task']})")
+    render_section_header(f"Model Terakhir: {sup_res['algorithm']} - {sup_res['task']}")
     st.caption(
         f"Target: {sup_res['target_col']} | Fitur: {', '.join(sup_res['feature_cols'])} | "
         f"Train {sup_res['n_train']} / Test {sup_res['n_test']}"
     )
+    for msg in sup_res.get("warnings", []):
+        show_notice("warning", msg)
     m = sup_res["metrics"]
     if sup_res["task"] == "Klasifikasi":
         render_metric_strip(
@@ -55,7 +58,7 @@ def _render_supervised_tab(sup_res: dict[str, Any] | None) -> None:
                 ("Adjusted R2", fmt_metric(m["Adjusted R2"]), "Terkoreksi jumlah fitur"),
                 ("RMSE", fmt_metric(m["RMSE"]), "Root Mean Squared Error"),
                 ("MAE", fmt_metric(m["MAE"]), "Mean Absolute Error"),
-                ("MAPE (%)", fmt_metric(m["MAPE (%)"], 2), "Mean Absolute Percentage Error"),
+                ("MAPE, %", fmt_metric(m["MAPE (%)"], 2), "Mean Absolute Percentage Error"),
             ]
         )
         fig_main = plot_actual_vs_predicted(sup_res["y_test"], sup_res["y_pred"])
@@ -69,7 +72,7 @@ def _render_supervised_tab(sup_res: dict[str, Any] | None) -> None:
     c_dl1, c_dl2 = st.columns(2)
     with c_dl1:
         st.download_button(
-            label="Unduh Hasil Prediksi Supervised (CSV)",
+            label="Unduh Hasil Prediksi CSV",
             data=pred_df.to_csv(index=False).encode("utf-8"),
             file_name=f"hasil_supervised_{sup_res['task'].lower()}.csv",
             mime="text/csv",
@@ -79,7 +82,7 @@ def _render_supervised_tab(sup_res: dict[str, Any] | None) -> None:
     with c_dl2:
         if sup_res.get("model") is not None:
             model_download_button(
-                label="Unduh Model Terlatih (.pkl)",
+                label="Unduh Model Terlatih .pkl",
                 model_obj=sup_res["model"],
                 filename=model_filename(f"model_{sup_res['task'].lower()}", sup_res["algorithm"]),
                 key="download_sup_model_res",
@@ -88,13 +91,13 @@ def _render_supervised_tab(sup_res: dict[str, Any] | None) -> None:
 
 def _render_unsupervised_tab(uns_res: dict[str, Any] | None) -> None:
     if uns_res is None:
-        st.info("Belum ada hasil Unsupervised Learning pada sesi ini.")
+        show_notice("info", "Belum ada hasil Unsupervised Learning pada sesi ini.")
         nav_button("Jalankan Unsupervised Learning", key="res_tab_go_uns", target_page=PAGE_UNSUPERVISED)
         return
 
     render_section_header(f"Clustering Terakhir: {uns_res['algorithm']}")
     st.caption(
-        f"Fitur ({len(uns_res['feature_cols'])}): {', '.join(uns_res['feature_cols'])} | "
+        f"Fitur berjumlah {len(uns_res['feature_cols'])}: {', '.join(uns_res['feature_cols'])} | "
         f"Observasi: {uns_res['n_samples']:,} | Scaling: {uns_res['scaling_method']}"
     )
     m = uns_res["metrics"]
@@ -126,7 +129,7 @@ def _render_unsupervised_tab(uns_res: dict[str, Any] | None) -> None:
     c_dl1, c_dl2 = st.columns(2)
     with c_dl1:
         st.download_button(
-            label="Unduh Hasil Keanggotaan Clustering (CSV)",
+            label="Unduh Hasil Clustering CSV",
             data=res_df.to_csv(index=False).encode("utf-8"),
             file_name="hasil_clustering_unsupervised.csv",
             mime="text/csv",
@@ -136,7 +139,7 @@ def _render_unsupervised_tab(uns_res: dict[str, Any] | None) -> None:
     with c_dl2:
         if uns_res.get("model_bundle") is not None:
             model_download_button(
-                label="Unduh Model Clustering (.pkl)",
+                label="Unduh Model Clustering .pkl",
                 model_obj=uns_res["model_bundle"],
                 filename=model_filename("model_clustering", uns_res["algorithm"]),
                 key="download_uns_model_res",
@@ -146,7 +149,7 @@ def _render_unsupervised_tab(uns_res: dict[str, Any] | None) -> None:
 def _render_history_tab(history: list[dict[str, Any]]) -> None:
     render_section_header("Riwayat Eksperimen Sesi Ini")
     if not history:
-        st.info("Belum ada riwayat eksperimen yang tercatat.")
+        show_notice("info", "Belum ada riwayat eksperimen yang tercatat.")
         return
 
     hist_df = pd.DataFrame(history)
@@ -154,14 +157,20 @@ def _render_history_tab(history: list[dict[str, Any]]) -> None:
     c_h1, c_h2 = st.columns([1.0, 1.0])
     with c_h1:
         st.download_button(
-            label="Unduh Ringkasan Evaluasi Model (CSV)",
+            label="Unduh Ringkasan Evaluasi CSV",
             data=hist_df.to_csv(index=False).encode("utf-8"),
             file_name="riwayat_perbandingan_model.csv",
             mime="text/csv",
             key="download_history_csv",
+            **stretch_kwargs(st.download_button),
         )
     with c_h2:
-        if st.button("Bersihkan Riwayat Eksperimen", key="clear_history_btn", type="secondary"):
+        if st.button(
+            "Bersihkan Riwayat Eksperimen",
+            key="clear_history_btn",
+            type="secondary",
+            **stretch_kwargs(st.button),
+        ):
             st.session_state["experiment_history"] = []
             st.rerun()
 
@@ -169,7 +178,7 @@ def _render_history_tab(history: list[dict[str, Any]]) -> None:
 def render_results_page() -> None:
     """Render consolidated analysis results, model comparison history, and CSV downloads."""
     render_page_header(
-        index_label="Modul 05 / Evaluasi & Ekspor",
+        index_label="Evaluasi & Ekspor",
         title="Hasil Analisis dan Unduh Laporan CSV",
         subtitle=(
             "Tinjau ringkasan evaluasi model Supervised dan Unsupervised Learning, "

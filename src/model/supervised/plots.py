@@ -19,7 +19,7 @@ def plot_confusion_matrix(cm: np.ndarray, labels: list[str]) -> go.Figure:
         x=labels,
         y=labels,
         text_auto=True,
-        color_continuous_scale=[[0.0, "#F7F5F0"], [0.5, "#6096BA"], [1.0, "#124559"]],
+        color_continuous_scale=[[0.0, "#F4F8FD"], [0.5, "#3B82F6"], [1.0, "#002D72"]],
         aspect="auto",
     )
     fig.update_traces(textfont=dict(size=14, family="IBM Plex Mono, monospace"))

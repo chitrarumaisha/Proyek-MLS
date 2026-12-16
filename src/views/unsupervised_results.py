@@ -37,7 +37,7 @@ def render_unsupervised_results(res: dict[str, Any]) -> None:
     render_metric_strip(
         [
             ("Jumlah Cluster", fmt_metric(m["Jumlah Cluster"]), "Cluster valid terbentuk"),
-            ("Silhouette Score", fmt_metric(m["Silhouette Score"]), "Rentang -1 hingga 1 (lebih tinggi lebih baik)"),
+            ("Silhouette Score", fmt_metric(m["Silhouette Score"]), "Rentang -1 hingga 1, makin tinggi makin baik"),
             ("Davies-Bouldin Index", fmt_metric(m["Davies-Bouldin Index"]), "Lebih rendah lebih terpisah"),
             ("Calinski-Harabasz", fmt_metric(m["Calinski-Harabasz Index"]), "Lebih tinggi lebih padat"),
         ]
@@ -74,7 +74,7 @@ def render_unsupervised_results(res: dict[str, Any]) -> None:
     with c_act2:
         if res.get("model_bundle") is not None:
             model_download_button(
-                label="Unduh Model Clustering (.pkl)",
+                label="Unduh Model Clustering .pkl",
                 model_obj=res["model_bundle"],
                 filename=model_filename("model_clustering", res["algorithm"]),
                 key="uns_download_model",

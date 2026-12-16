@@ -12,8 +12,8 @@
     html, body {
       margin: 0;
       padding: 0;
-      background-color: #F7F5F0;
-      color: #1A1D21;
+      background-color: #EEF3FA;
+      color: #0F172A;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
     }
     .stlite-boot {
@@ -28,21 +28,22 @@
       max-width: 520px;
       width: 100%;
       background-color: #FFFFFF;
-      border: 1px solid #C9CFD8;
-      border-top: 3px solid #124559;
-      border-radius: 6px;
+      border: 1px solid #DDE6F2;
+      border-top: 3px solid #002D72;
+      border-radius: 14px;
       padding: 1.5rem 1.75rem;
+      box-shadow: 0 2px 10px rgba(0, 45, 114, 0.05);
     }
     .stlite-boot-title {
       font-size: 1.35rem;
       font-weight: 700;
-      color: #124559;
+      color: #002D72;
       margin: 0 0 0.5rem 0;
     }
     .stlite-boot-text {
       font-size: 0.95rem;
       line-height: 1.55;
-      color: #4A515B;
+      color: #475569;
       margin: 0;
     }
   </style>
@@ -78,6 +79,7 @@
         files: {
           "app.py": { url: "./app.py" },
           ".streamlit/config.toml": { url: "./.streamlit/config.toml" },
+          "assets/Logo_UNY.png": { url: "./assets/Logo_UNY.png" },
           "src/__init__.py": { url: "./src/__init__.py" },
           "src/data/__init__.py": { url: "./src/data/__init__.py" },
           "src/data/loader.py": { url: "./src/data/loader.py" },
@@ -92,6 +94,7 @@
           "src/model/supervised/pipeline.py": { url: "./src/model/supervised/pipeline.py" },
           "src/model/supervised/plots.py": { url: "./src/model/supervised/plots.py" },
           "src/model/supervised/preprocessing.py": { url: "./src/model/supervised/preprocessing.py" },
+          "src/model/supervised/resampling.py": { url: "./src/model/supervised/resampling.py" },
           "src/ui/__init__.py": { url: "./src/ui/__init__.py" },
           "src/ui/components.py": { url: "./src/ui/components.py" },
           "src/ui/css_base.py": { url: "./src/ui/css_base.py" },
@@ -120,7 +123,10 @@
           "src/views/upload_preview.py": { url: "./src/views/upload_preview.py" },
           "data/iris_klasifikasi_clustering.csv": { url: "./data/iris_klasifikasi_clustering.csv" },
           "data/kelulusan_mahasiswa_klasifikasi.csv": { url: "./data/kelulusan_mahasiswa_klasifikasi.csv" },
-          "data/diabetes_regresi.csv": { url: "./data/diabetes_regresi.csv" }
+          "data/diabetes_regresi.csv": { url: "./data/diabetes_regresi.csv" },
+          "data/deteksi_fraud_imbalanced_missing.csv": { url: "./data/deteksi_fraud_imbalanced_missing.csv" },
+          "data/harga_rumah_regresi_skewed.csv": { url: "./data/harga_rumah_regresi_skewed.csv" },
+          "data/pelanggan_clustering_outlier.csv": { url: "./data/pelanggan_clustering_outlier.csv" }
         }
       },
       document.getElementById("root")

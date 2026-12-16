@@ -40,7 +40,7 @@ def build_knn_graph(X: np.ndarray, k_knn: int, weight_mode: str) -> nx.Graph:
 
 
 def fit_louvain(X: np.ndarray, params: dict[str, Any], random_state: int):
-    """Return (labels, algo_metrics) from Louvain modularity maximization."""
+    """Return (labels, algo_metrics, graph) from Louvain modularity maximization."""
     n_samples = len(X)
     k_knn = min(int(params.get("n_neighbors", 10)), n_samples - 1)
     resolution = float(params.get("resolution", 1.0))
@@ -59,4 +59,4 @@ def fit_louvain(X: np.ndarray, params: dict[str, Any], random_state: int):
         "Jumlah Edge Graf": int(G.number_of_edges()),
         "Kepadatan Graf": float(nx.density(G)),
     }
-    return labels, metrics
+    return labels, metrics, G

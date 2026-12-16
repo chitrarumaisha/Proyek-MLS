@@ -21,6 +21,7 @@ from src.ui.components import (
     render_metric_strip,
     render_section_header,
     show_chart,
+    show_notice,
     show_table,
 )
 from src.views.options import PAGE_RESULTS
@@ -31,9 +32,9 @@ def _render_classification_results(res: dict[str, Any]) -> None:
     render_metric_strip(
         [
             ("Accuracy", fmt_metric(metrics["Accuracy"]), "Proporsi prediksi benar"),
-            ("Precision (Weighted)", fmt_metric(metrics["Precision (Weighted)"]), "Ketepatan kelas"),
-            ("Recall (Weighted)", fmt_metric(metrics["Recall (Weighted)"]), "Cakupan kelas"),
-            ("F1-Score (Weighted)", fmt_metric(metrics["F1-Score (Weighted)"]), "Harmonik P & R"),
+            ("Precision", fmt_metric(metrics["Precision (Weighted)"]), "Rata-rata terbobot"),
+            ("Recall", fmt_metric(metrics["Recall (Weighted)"]), "Rata-rata terbobot"),
+            ("F1-Score", fmt_metric(metrics["F1-Score (Weighted)"]), "Harmonik P dan R"),
             ("ROC-AUC", fmt_metric(metrics["ROC-AUC"]), "Area di bawah kurva ROC"),
         ]
     )
@@ -53,6 +54,16 @@ def _render_classification_results(res: dict[str, Any]) -> None:
     if res["roc_data"] is not None and res["feature_importance"] is not None:
         show_chart(plot_feature_importance(res["feature_importance"]))
 
+    if res.get("class_distribution") is not None:
+        expanded_dist = bool(res.get("warnings") or res.get("imbalance_strategy", "none") != "none")
+        with st.expander("Ringkasan Distribusi Kelas", expanded=expanded_dist):
+            show_table(res["class_distribution"])
+
+    if res.get("class_distribution") is not None:
+        expanded_dist = bool(res.get("warnings") or res.get("imbalance_strategy", "none") != "none")
+        with st.expander("Ringkasan Distribusi Kelas (Deteksi & Penanganan Imbalanced)", expanded=expanded_dist):
+            show_table(res["class_distribution"])
+
     with st.expander("Laporan Klasifikasi Detail per Kelas", expanded=False):
         show_table(res["classification_report"].round(4))
 
@@ -61,11 +72,11 @@ def _render_regression_results(res: dict[str, Any]) -> None:
     metrics = res["metrics"]
     render_metric_strip(
         [
-            ("R-Squared (R2)", fmt_metric(metrics["R2"]), "Variansi target dijelaskan"),
+            ("R-Squared", fmt_metric(metrics["R2"]), "Variansi target dijelaskan"),
             ("Adjusted R2", fmt_metric(metrics["Adjusted R2"]), "Terkoreksi jumlah fitur"),
             ("RMSE", fmt_metric(metrics["RMSE"]), "Akar rata-rata kuadrat galat"),
             ("MAE", fmt_metric(metrics["MAE"]), "Rata-rata galat absolut"),
-            ("MAPE (%)", fmt_metric(metrics["MAPE (%)"], decimals=2), "Galat persentase absolut"),
+            ("MAPE, %", fmt_metric(metrics["MAPE (%)"], decimals=2), "Galat persentase absolut"),
         ]
     )
 
@@ -82,10 +93,13 @@ def _render_regression_results(res: dict[str, Any]) -> None:
 def render_supervised_results(res: dict[str, Any]) -> None:
     """Render evaluation metrics, plots, and prediction preview for supervised results."""
     render_section_header(f"Hasil Evaluasi: {res['algorithm']}")
+    imb_note = f" | {res['imbalance_note']}" if res.get("imbalance_note") else ""
     st.caption(
         f"Data latih: {res['n_train']:,} observasi | Data uji: {res['n_test']:,} observasi | "
-        f"{res['split_note']}"
+        f"{res['split_note']}{imb_note}"
     )
+    for msg in res.get("warnings", []):
+        show_notice("warning", msg)
 
     if res["task"] == "Klasifikasi":
         _render_classification_results(res)
@@ -101,7 +115,7 @@ def render_supervised_results(res: dict[str, Any]) -> None:
     with c_act2:
         if res.get("model") is not None:
             model_download_button(
-                label="Unduh Model Terlatih (.pkl)",
+                label="Unduh Model Terlatih .pkl",
                 model_obj=res["model"],
                 filename=model_filename(f"model_{res['task'].lower()}", res["algorithm"]),
                 key="sup_download_model",

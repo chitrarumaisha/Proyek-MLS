@@ -102,7 +102,7 @@ def plot_cluster_profile_heatmap(profile_df: pd.DataFrame, feature_cols: list[st
         x=feature_cols,
         y=profile_df["Cluster"].tolist(),
         text_auto=True,
-        color_continuous_scale=[[0.0, "#B54708"], [0.5, "#F7F5F0"], [1.0, "#124559"]],
+        color_continuous_scale=[[0.0, "#D4A017"], [0.5, "#F4F8FD"], [1.0, "#002D72"]],
         zmin=-2.0,
         zmax=2.0,
         aspect="auto",

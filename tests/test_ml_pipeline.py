@@ -179,6 +179,99 @@ class TestSupervisedPipeline(unittest.TestCase):
                 transform_method="box-cox",
             )
 
+    def test_imbalanced_classification_warnings(self) -> None:
+        df_imb = self.iris_df.copy()
+        df_imb["Species"] = "A"
+        df_imb.loc[0, "Species"] = "B"
+        features = ["Sepal.Length", "Sepal.Width", "Petal.Length", "Petal.Width"]
+
+        res = run_supervised_analysis(
+            df=df_imb,
+            target_col="Species",
+            feature_cols=features,
+            task="Klasifikasi",
+            algo_name="Logistic Regression",
+            params={},
+            test_size=0.2,
+            random_state=42,
+        )
+        self.assertGreaterEqual(len(res["warnings"]), 2)
+        joined = " ".join(res["warnings"])
+        self.assertIn("tidak seimbang", joined)
+        self.assertIn("tidak muncul", joined)
+        dist = res["class_distribution"]
+        b_row = dist[dist["Kelas"] == "B"].iloc[0]
+        self.assertEqual(b_row["Keterangan"], "Tidak ada di data uji")
+
+    def test_imbalanced_handling_strategies(self) -> None:
+        df_imb = self.iris_df.copy()
+        df_imb["Species"] = np.where(df_imb["Species"] == "setosa", "Minority", "Majority")
+        # Keep only 10 minority rows vs 100 majority rows
+        df_imb = pd.concat(
+            [df_imb[df_imb["Species"] == "Majority"], df_imb[df_imb["Species"] == "Minority"].head(10)],
+            ignore_index=True,
+        )
+        features = ["Sepal.Length", "Sepal.Width", "Petal.Length", "Petal.Width"]
+
+        for strat in ("class_weight", "oversample", "undersample", "smote"):
+            res = run_supervised_analysis(
+                df=df_imb,
+                target_col="Species",
+                feature_cols=features,
+                task="Klasifikasi",
+                algo_name="Random Forest Classifier",
+                params={"n_estimators": 20},
+                imbalance_strategy=strat,
+                random_state=42,
+            )
+            self.assertEqual(res["imbalance_strategy"], strat)
+            self.assertTrue(res["imbalance_note"])
+            dist = res["class_distribution"]
+            if strat in ("oversample", "smote"):
+                self.assertEqual(dist["Latih Akhir"].nunique(), 1)
+            preds = pickle.loads(serialize_model(res["model"])).predict(df_imb[features].head(5))
+            self.assertEqual(len(preds), 5)
+
+        # Extreme 1-sample minority fallback with SMOTE
+        df_one = self.iris_df.copy()
+        df_one["Species"] = "A"
+        df_one.loc[0, "Species"] = "B"
+        res_one = run_supervised_analysis(
+            df=df_one,
+            target_col="Species",
+            feature_cols=features,
+            task="Klasifikasi",
+            algo_name="Logistic Regression",
+            params={},
+            imbalance_strategy="smote",
+            random_state=42,
+        )
+        self.assertIn("SMOTE", res_one["imbalance_note"])
+
+    def test_balanced_test_split_imbalanced_dataset(self) -> None:
+        fraud_key = [k for k in SAMPLE_DATASETS if "Fraud" in k][0]
+        fraud_df, err, _ = load_sample_dataset(fraud_key)
+        self.assertIsNone(err)
+        features = [c for c in fraud_df.columns if c != "fraud"]
+
+        res = run_supervised_analysis(
+            df=fraud_df,
+            target_col="fraud",
+            feature_cols=features,
+            task="Klasifikasi",
+            algo_name="Random Forest Classifier",
+            params={"n_estimators": 30},
+            test_size=0.2,
+            imbalance_strategy="smote",
+            split_strategy="balanced_test",
+            random_state=42,
+        )
+        dist = res["class_distribution"]
+        self.assertEqual(dist["Uji"].nunique(), 1)
+        self.assertGreaterEqual(int(dist["Uji"].iloc[0]), 10)
+        self.assertEqual(res["n_train"] + res["n_test"], res["n_total_used"])
+        self.assertIn("seimbang", res["split_note"])
+
     def test_all_regression_algorithms_with_missing(self) -> None:
         df_na = self.diab_df.copy()
         df_na.loc[0, "bmi"] = np.nan
